@@ -105,7 +105,7 @@ async def get_strains(
         query = query.order_by(col.asc() if sort_order == "asc" else col.desc())
     else:
         query = query.order_by(Strain.name)
-    query = query.offset(skip).limit(limit)
+    query = query.order_by(Strain.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return list(result.scalars().all())
 
@@ -131,7 +131,7 @@ async def update_strain(
     db: AsyncSession, strain: Strain, **kwargs
 ) -> Strain:
     for key, value in kwargs.items():
-        if value is not None:
+        if value is not None or key == "flowering_type":
             setattr(strain, key, value)
     await db.flush()
     await db.refresh(strain)

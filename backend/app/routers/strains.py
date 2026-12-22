@@ -55,7 +55,7 @@ async def list_strains(
         result_items.append(StrainResponse(
             id=s.id, user_id=s.user_id, name=s.name,
             breeder=s.breeder, genetics=s.genetics,
-            genetic_origin=s.genetic_origin, effects=s.effects,
+            flowering_type=s.flowering_type, genetic_origin=s.genetic_origin, effects=s.effects,
             aroma=s.aroma, thc_content=s.thc_content,
             cbd_content=s.cbd_content, flowering_weeks=s.flowering_weeks,
             description=s.description,
@@ -89,7 +89,7 @@ async def get_strain_by_id(
     return StrainResponse(
         id=strain.id, user_id=strain.user_id, name=strain.name,
         breeder=strain.breeder, genetics=strain.genetics,
-        genetic_origin=strain.genetic_origin, effects=strain.effects,
+        flowering_type=strain.flowering_type, genetic_origin=strain.genetic_origin, effects=strain.effects,
         aroma=strain.aroma, thc_content=strain.thc_content,
         cbd_content=strain.cbd_content, flowering_weeks=strain.flowering_weeks,
         description=strain.description,
@@ -109,7 +109,7 @@ async def update_strain_by_id(
     strain = await get_strain(db, strain_id=strain_id, user_id=current_user.id)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
-    return await update_strain(db, strain, **payload.model_dump())
+    return await update_strain(db, strain, **payload.model_dump(exclude_unset=True))
 
 
 @router.delete("/{strain_id}", status_code=status.HTTP_204_NO_CONTENT)

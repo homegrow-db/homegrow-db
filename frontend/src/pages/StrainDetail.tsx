@@ -1,3 +1,5 @@
+import FloweringTypeSelect from "../components/FloweringTypeSelect";
+import type { Strain } from "../types";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,6 +11,7 @@ export default function StrainDetail() {
   const navigate = useNavigate();
   const [strain, setStrain] = useState<any>(null);
   const [form, setForm] = useState({
+    flowering_type: null as Strain["flowering_type"],
     breeder: "", genetics: "", genetic_origin: "", effects: "", aroma: "",
     thc_content: "", cbd_content: "", flowering_weeks: "", description: "",
   });
@@ -24,6 +27,7 @@ export default function StrainDetail() {
       .then((s) => {
         setStrain(s);
         setForm({
+          flowering_type: s.flowering_type,
           breeder: s.breeder ?? "", genetics: s.genetics ?? "",
           genetic_origin: s.genetic_origin ?? "", effects: s.effects ?? "", aroma: s.aroma ?? "",
           thc_content: s.thc_content?.toString() ?? "", cbd_content: s.cbd_content?.toString() ?? "",
@@ -45,6 +49,7 @@ export default function StrainDetail() {
     setError(""); setSaved(false);
     try {
       const updated = await updateStrain(id, {
+        flowering_type: form.flowering_type,
         breeder: form.breeder || null, genetics: form.genetics || null,
         genetic_origin: form.genetic_origin || null, effects: form.effects || null, aroma: form.aroma || null,
         thc_content: form.thc_content ? parseFloat(form.thc_content) : null,
@@ -108,6 +113,10 @@ export default function StrainDetail() {
               <div className="form-row">
                 <label className="label">{t("strains.genetics")}</label>
                 <input className="input" value={form.genetics} onChange={(e) => setForm({ ...form, genetics: e.target.value })} placeholder={t("strains.genetics_placeholder")} />
+              </div>
+              <div className="form-row">
+                <label className="label">{t("strains.flowering_type")}</label>
+                <FloweringTypeSelect value={form.flowering_type} onChange={flowering_type => setForm({ ...form, flowering_type })} />
               </div>
             </div>
           </div>

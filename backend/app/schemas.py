@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -88,6 +88,7 @@ class StrainCreate(BaseModel):
     name: str = Field(max_length=128)
     breeder: str | None = Field(default=None, max_length=128)
     genetics: str | None = Field(default=None, max_length=64)
+    flowering_type: Literal["Autoflower", "Photoperiod"] | None = None
     genetic_origin: str | None = None
     effects: str | None = None
     aroma: str | None = None
@@ -101,6 +102,7 @@ class StrainUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=128)
     breeder: str | None = Field(default=None, max_length=128)
     genetics: str | None = Field(default=None, max_length=64)
+    flowering_type: Literal["Autoflower", "Photoperiod"] | None = None
     genetic_origin: str | None = None
     effects: str | None = None
     aroma: str | None = None
@@ -116,6 +118,7 @@ class StrainResponse(BaseModel):
     name: str
     breeder: str | None
     genetics: str | None
+    flowering_type: Literal["Autoflower", "Photoperiod"] | None = None
     genetic_origin: str | None
     effects: str | None
     aroma: str | None

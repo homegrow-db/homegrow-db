@@ -33,7 +33,7 @@ async def global_search(
             StrainResponse(
                 id=s.id, user_id=s.user_id, name=s.name,
                 breeder=s.breeder, genetics=s.genetics,
-                genetic_origin=s.genetic_origin, effects=s.effects,
+                flowering_type=s.flowering_type, genetic_origin=s.genetic_origin, effects=s.effects,
                 aroma=s.aroma, thc_content=s.thc_content,
                 cbd_content=s.cbd_content, flowering_weeks=s.flowering_weeks,
                 description=s.description,

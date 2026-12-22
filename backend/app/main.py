@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from sqlalchemy import inspect, text
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -33,6 +34,10 @@ app.include_router(search.router)
 async def on_startup():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Docker installations also start directly without running Alembic.
+        columns = await conn.run_sync(lambda db: inspect(db).get_columns("strains"))
+        if not any(column["name"] == "flowering_type" for column in columns):
+            await conn.execute(text("ALTER TABLE strains ADD COLUMN flowering_type VARCHAR(16)"))
 
 
 @app.get("/")

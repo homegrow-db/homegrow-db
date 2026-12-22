@@ -1,3 +1,4 @@
+import { loadImageDataUrl } from "../utils/loadImageDataUrl";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -8,35 +9,6 @@ const PDF_GREEN: [number, number, number] = [46, 125, 50];
 const PDF_DARK: [number, number, number] = [40, 44, 42];
 const PDF_GRAY: [number, number, number] = [125, 130, 127];
 const PDF_LIGHT: [number, number, number] = [240, 244, 241];
-
-async function loadImageDataUrl(url: string, maxDim = 1200): Promise<string | null> {
-  try {
-    const resp = await fetch(url);
-    if (!resp.ok) return null;
-    const blob = await resp.blob();
-    const objUrl = URL.createObjectURL(blob);
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = objUrl;
-      });
-      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return null;
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.85);
-    } finally {
-      URL.revokeObjectURL(objUrl);
-    }
-  } catch {
-    return null;
-  }
-}
 
 async function exportStrainPDF(
   strain: any,
@@ -57,7 +29,7 @@ async function exportStrainPDF(
   doc.text(strain.name, M, 17);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
-  const subtitle = [strain.breeder, strain.genetics].filter(Boolean).join("   •   ");
+  const subtitle = [strain.flowering_type, strain.breeder, strain.genetics].filter(Boolean).join("   •   ");
   doc.text(subtitle || "Homegrow DB", M, 26);
   doc.setFontSize(9);
   doc.text(new Date().toLocaleDateString(), W - M, 17, { align: "right" });
@@ -239,6 +211,10 @@ export default function StrainView() {
               <div className="form-row">
                 <label className="label">{t("strains.genetics")}</label>
                 <div className="input" style={{ background: "var(--neutral-50)" }}>{show(strain.genetics)}</div>
+              </div>
+              <div className="form-row">
+                <label className="label">{t("strains.flowering_type")}</label>
+                <div className="input" style={{ background: "var(--neutral-50)" }}>{show(strain.flowering_type)}</div>
               </div>
             </div>
           </div>

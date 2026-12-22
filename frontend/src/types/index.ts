@@ -38,6 +38,7 @@ export interface Strain {
   name: string;
   breeder: string | null;
   genetics: string | null;
+  flowering_type: "Autoflower" | "Photoperiod" | null;
   genetic_origin: string | null;
   effects: string | null;
   aroma: string | null;

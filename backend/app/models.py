@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, Text, Uuid
+from sqlalchemy import Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -79,6 +79,7 @@ class Strain(Base):
     name: Mapped[str] = mapped_column(index=True)
     breeder: Mapped[str | None]
     genetics: Mapped[str | None]
+    flowering_type: Mapped[str | None] = mapped_column(String(16))
     genetic_origin: Mapped[str | None] = mapped_column(Text)
     effects: Mapped[str | None] = mapped_column(Text)
     aroma: Mapped[str | None] = mapped_column(Text)

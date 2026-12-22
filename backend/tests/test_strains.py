@@ -101,3 +101,20 @@ async def test_get_strain_not_found(client: AsyncClient, auth_headers: dict):
         headers=auth_headers,
     )
     assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_flowering_type(client: AsyncClient, auth_headers: dict):
+    response = await client.post("/strains", headers=auth_headers, json={
+        "name": "Example", "flowering_type": "Autoflower",
+    })
+    path = f"/strains/{response.json()['id']}"
+    listed = (await client.get("/strains", headers=auth_headers)).json()["items"]
+    assert listed[0]["flowering_type"] == "Autoflower"
+    for value in ("Photoperiod", None):
+        result = await client.patch(path, headers=auth_headers, json={"flowering_type": value})
+        assert result.status_code == 200
+        await client.patch(path, headers=auth_headers, json={"breeder": "Example"})
+        assert (await client.get(path, headers=auth_headers)).json()["flowering_type"] == value
+    invalid = await client.patch(path, headers=auth_headers, json={"flowering_type": "other"})
+    assert invalid.status_code == 422

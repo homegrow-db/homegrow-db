@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getStrains, createStrain, deleteStrain, getStrainImageUrl } from "../api/strains";
 import type { Strain } from "../types";
+import FloweringTypeSelect from "../components/FloweringTypeSelect";
+import { loadImageDataUrl } from "../utils/loadImageDataUrl";
+import { collectionPdf } from "../utils/collectionPdf";
 import ConfirmModal from "../components/ConfirmModal";
 
 function StrainTile({ strain }: { strain: Strain }) {
@@ -27,6 +30,7 @@ function StrainTile({ strain }: { strain: Strain }) {
         <div className="strain-tile-body">
           <h3>{strain.name}</h3>
           {strain.breeder && <div className="meta">{strain.breeder}</div>}
+          {strain.flowering_type && <span className="seed-badge">{strain.flowering_type}</span>}
           {strain.genetics && <div className="meta">{strain.genetics}</div>}
           {strain.thc_content != null && (
             <div className="thc" style={{ marginTop: 6 }}>{strain.thc_content}% THC</div>
@@ -42,9 +46,12 @@ function StrainTile({ strain }: { strain: Strain }) {
 }
 
 export default function Strains() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [strains, setStrains] = useState<Strain[]>([]);
   const [total, setTotal] = useState(0);
+  const [floweringType, setFloweringType] = useState<Strain["flowering_type"]>(null);
+  const [exporting, setExporting] = useState(false);
+  const [stockOnly, setStockOnly] = useState(false);
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"list" | "grid">("grid");
@@ -83,10 +90,48 @@ export default function Strains() {
     timer.current = setTimeout(() => setSearch(value), 250);
   };
 
+  const exportPdf = async () => {
+    setExporting(true);
+    setError("");
+    try {
+      const rows: Strain[] = [];
+      const query = searchInput.current?.value;
+      while (true) {
+        const page = await getStrains(rows.length, 500, query, sortBy, sortOrder);
+        rows.push(...page.items);
+        if (!page.items.length || rows.length >= page.total) break;
+      }
+      const selected = stockOnly ? rows.filter(s => s.seed_count > 0) : rows;
+      if (!selected.length) {
+        setError(t(stockOnly ? "strains.empty_stock" : "dashboard.no_results"));
+        return;
+      }
+      const photos = new Map<string, string>();
+      // Limit concurrent requests and image decodes for large collections.
+      const batchSize = 6;
+      for (let i = 0; i < selected.length; i += batchSize) {
+        await Promise.all(selected.slice(i, i + batchSize).map(async ({ id }) => {
+          const photo = await loadImageDataUrl(getStrainImageUrl(id, "thumb"), 240);
+          if (photo) photos.set(id, photo);
+        }));
+      }
+      collectionPdf(selected, stockOnly, t, i18n.language, photos).save(
+        `strains-${new Date().toISOString().slice(0, 10)}.pdf`
+      );
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const searchInput = useRef<HTMLInputElement>(null);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await createStrain({ name });
+      await createStrain({ name, flowering_type: floweringType });
+      setFloweringType(null);
       setName("");
       await load(search, sortBy, sortOrder);
     } catch (e: unknown) {
@@ -123,6 +168,7 @@ export default function Strains() {
           <input
             className="input"
             placeholder={t("strains.search_placeholder")}
+            ref={searchInput}
             defaultValue={search}
             onChange={handleSearchChange}
             style={{ width: 220 }}
@@ -156,8 +202,19 @@ export default function Strains() {
             required
             style={{ minWidth: 260 }}
           />
+          <FloweringTypeSelect value={floweringType} onChange={setFloweringType} />
           <button type="submit" className="btn btn-primary">+ {t("strains.create")}</button>
         </form>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 12, marginBottom: 16 }}>
+        <label>
+          <input type="checkbox" checked={stockOnly} onChange={e => setStockOnly(e.target.checked)} />
+          {" "}{t("strains.stock_only")}
+        </label>
+        <button className="btn btn-secondary" disabled={exporting || !total} onClick={exportPdf}>
+          {exporting ? t("common.loading") : t("strains.export_pdf")}
+        </button>
       </div>
 
       {view === "list" ? (
@@ -168,6 +225,7 @@ export default function Strains() {
                 <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("name")}>{t("strains.name")}{sortArrow("name")}</th>
                 <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("breeder")}>{t("strains.breeder")}{sortArrow("breeder")}</th>
                 <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("genetics")}>{t("strains.genetics")}{sortArrow("genetics")}</th>
+                <th>{t("strains.flowering_type")}</th>
                 <th style={{ textAlign: "center" }}>{t("strains.seeds")}</th>
                 <th style={{ textAlign: "center" }}>{t("strains.grows")}</th>
                 <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("thc_content")}>THC{sortArrow("thc_content")}</th>
@@ -177,7 +235,7 @@ export default function Strains() {
             <tbody>
               {strains.length === 0 && (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: "center", color: "var(--neutral-400)", padding: 32 }}>
+                  <td colSpan={8} style={{ textAlign: "center", color: "var(--neutral-400)", padding: 32 }}>
                     {search ? t("dashboard.no_results") : t("strains.no_strains")}
                   </td>
                 </tr>
@@ -189,6 +247,7 @@ export default function Strains() {
                   </td>
                   <td>{s.breeder ?? "-"}</td>
                   <td>{s.genetics ?? "-"}</td>
+                  <td>{s.flowering_type ?? "-"}</td>
                   <td style={{ textAlign: "center" }}>
                     {s.seed_count > 0 ? (
                       <span style={{ background: "var(--green-50)", color: "var(--green-700)", fontWeight: 600, padding: "2px 10px", borderRadius: 12 }}>
