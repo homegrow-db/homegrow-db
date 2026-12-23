@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Homegrow DB — Self-hosted cannabis grow journal &amp; seed bank</title>
-  <meta name="description" content="Keep a private cannabis grow journal, catalog Autoflower and Photoperiod strains, and export a photo PDF of your seed bank. Self-host Homegrow DB with Docker.">
+  <meta name="description" content="Keep a private cannabis grow journal with Markdown notes, catalog Autoflower and Photoperiod strains, and export a photo PDF of your seed bank. Self-host Homegrow DB with Docker.">
   <link rel="icon" href="images/mark.svg">
   <link rel="stylesheet" href="style.css">
   <script src="gallery.js" defer></script>
@@ -44,6 +44,8 @@
             <button aria-pressed="false" data-page="strains">Strains</button>
             <button aria-pressed="false" data-page="seeds">Seeds</button>
             <button aria-pressed="false" data-page="grows">Grows</button>
+            <button aria-pressed="false" data-page="editor">Editor</button>
+            <button aria-pressed="false" data-page="preview">Preview</button>
           </div>
           <small>App screenshots with demo data and AI-generated plant photos.</small>
         </section>
@@ -70,6 +72,24 @@
         </div>
         <a class="paper" href="collection.pdf">
           <img src="images/catalog.png" alt="Open the sample strain collection PDF with six strains, photos and stock counts" loading="lazy">
+        </a>
+      </div>
+    </section>
+    <section class="wrap split markdown" aria-labelledby="markdown-title">
+      <div>
+        <p class="label">Markdown editor</p>
+        <h2 id="markdown-title">Notes you can <em>skim.</em></h2>
+        <p>Give each week a heading, list what changed and highlight the details you want to compare at harvest. The toolbar also handles links, quotes and code.</p>
+        <p>Switch to Preview before saving a strain description, grow note, weekly entry or harvest note. PDF reports keep the text and lists without the Markdown syntax.</p>
+      </div>
+      <div class="examples">
+        <a href="images/editor.webp">
+          <span>Weekly journal entry ↗</span>
+          <img src="images/editor-detail.webp" width="964" height="168" loading="lazy" alt="Weekly notes with the Markdown toolbar, a heading and bold list items">
+        </a>
+        <a href="images/preview.webp">
+          <span>Strain description preview ↗</span>
+          <img src="images/preview-detail.webp" width="672" height="186" loading="lazy" alt="Amber Haze tasting notes with a formatted heading and two bullet points">
         </a>
       </div>
     </section>

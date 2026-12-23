@@ -36,7 +36,7 @@ p { color: var(--muted); line-height: 1.7; margin: 20px 0 }
 .screen { display: block; position: relative; border-radius: 12px; overflow: hidden; background: #e6ecdf }
 .screen img { width: 100%; aspect-ratio: 1370/825; object-fit: contain }
 .screen span, dialog button { position: absolute; right: 10px; top: 10px; background: var(--ink); color: white; border-radius: 50%; font: 22px/36px system-ui; width: 36px; text-align: center }
-.switch { justify-content: center; gap: 3px; margin: 26px 0 8px }
+.switch { flex-wrap: wrap; justify-content: center; gap: 3px; margin: 26px 0 8px }
 .switch button { font-size: 14px; font-weight: 580; background: transparent; padding: 8px 16px; border-radius: 40px }
 .switch button:hover { background: #ffffffb3 }
 .switch [aria-pressed=true], .switch [aria-pressed=true]:hover { color: white; background: var(--ink) }
@@ -48,6 +48,12 @@ small { color: var(--muted); font-size: 12px }
 .catalog .button:hover { background: white }
 .paper { transform: rotate(2.5deg); box-shadow: 0 22px 60px #071a167a; background: white; border: 8px solid white; border-radius: 6px }
 .paper img { width: 100% }
+.markdown { border-bottom: 1px solid #bbd0be }
+.examples { display: grid; gap: 20px }
+.examples a { display: block; padding: 16px; background: white; border: 1px solid #153f3026; border-radius: 12px; cursor: zoom-in }
+.examples a:hover { box-shadow: 0 6px 24px #14392d20 }
+.examples span { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 650 }
+.examples img { width: 100% }
 .tools { padding-block: 90px }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px }
 .cards img { aspect-ratio: 1.48; width: 100%; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid #153f3026 }
@@ -95,7 +101,7 @@ body:has(dialog[open]) { overflow: hidden }
   .viewer { padding: 4px; border-radius: 12px }
   .screen { border-radius: 8px }
   .screen span { width: 25px; font: 17px/25px system-ui; top: 5px; right: 5px }
-  .switch { margin-top: 18px; gap: 0 }
+  .switch { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; gap: 0 }
   .switch button { padding: 9px 2.4vw; font-size: clamp(12px, 3.3vw, 14px) }
   .paper { border-width: 4px }
   pre { font-size: 12px; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere }
