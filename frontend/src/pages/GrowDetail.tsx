@@ -20,8 +20,7 @@ import {
 } from "../api/grows";
 import { getStrain } from "../api/strains";
 import type { Grow, GrowWeek, GrowHarvest, GrowImage, Strain } from "../types";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { growPdf } from "../utils/growPdf";
 import ConfirmModal from "../components/ConfirmModal";
 
 type WeekForm = {
@@ -104,93 +103,6 @@ function Lightbox({
   );
 }
 
-function exportGrowPDF(
-  grow: Grow,
-  strain: Strain | null,
-  weeks: GrowWeek[],
-  harvest: GrowHarvest | null,
-  images: GrowImage[],
-  t: (key: string) => string,
-) {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const dateStr = new Date().toLocaleDateString();
-
-  doc.setFontSize(18);
-  doc.text(t("grows.title"), 14, 20);
-  doc.setFontSize(10);
-  doc.text(dateStr, 14, 28);
-  doc.setFontSize(14);
-  doc.text(grow.name, 14, 38);
-
-  autoTable(doc, {
-    startY: 44,
-    body: [
-      [t("grows.status"), t(`grows.status_${grow.status}`)],
-      [t("grows.strain"), strain?.name ?? grow.strain_id],
-      [t("grows.start_date"), grow.start_date],
-      [t("grows.end_date"), grow.end_date ?? "-"],
-      [t("grows.medium"), grow.medium ?? "-"],
-      [t("grows.lighting"), grow.lighting ?? "-"],
-      [t("grows.nutrients"), grow.nutrients ?? "-"],
-      [t("grows.notes"), grow.notes ?? "-"],
-    ],
-    theme: "plain",
-    styles: { fontSize: 9 },
-    columnStyles: { 0: { fontStyle: "bold", cellWidth: 40 } },
-  });
-
-  if (weeks.length > 0) {
-    doc.setFontSize(14);
-    doc.text(t("grows.journal"), 14, (doc as any).lastAutoTable.finalY + 16);
-
-    autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 22,
-      head: [[t("grows.week"), t("grows.notes"), t("grows.fertilizer"), t("grows.watering"), t("grows.light_intensity"), t("grows.light_cycle"), t("grows.temperature")]],
-      body: weeks.map((w) => [
-        `${w.week_number}.`,
-        w.notes ?? "-",
-        w.fertilizer ?? "-",
-        w.watering ?? "-",
-        w.light_intensity ?? "-",
-        w.light_cycle ?? "-",
-        w.temperature ?? "-",
-      ]),
-      styles: { fontSize: 8 },
-      headStyles: { fillColor: [76, 175, 80] },
-      alternateRowStyles: { fillColor: [245, 245, 248] },
-    });
-  }
-
-  if (harvest) {
-    doc.setFontSize(14);
-    doc.text(t("grows.harvest"), 14, (doc as any).lastAutoTable.finalY + 16);
-
-    autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 22,
-      body: [
-        [t("grows.harvest_date"), harvest.harvest_date],
-        [t("grows.weight"), harvest.weight != null ? `${harvest.weight}${t("common.grams")}` : "-"],
-        [t("grows.notes"), harvest.notes ?? "-"],
-      ],
-      theme: "plain",
-      styles: { fontSize: 9 },
-      columnStyles: { 0: { fontStyle: "bold", cellWidth: 40 } },
-    });
-  }
-
-  const imageCount = images.filter((img) => !img.grow_week_id && !img.grow_harvest_id).length;
-  if (imageCount > 0) {
-    doc.setFontSize(10);
-    doc.text(
-      `\u2022 ${images.length} images (${imageCount} without week/harvest)`,
-      14,
-      ((doc as any).lastAutoTable?.finalY ?? 44) + 12,
-    );
-  }
-
-  doc.save(`grow-${grow.name.replace(/[^a-zA-Z0-9]/g, "-")}-${new Date().toISOString().slice(0, 10)}.pdf`);
-}
-
 export default function GrowDetail() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
@@ -204,6 +116,7 @@ export default function GrowDetail() {
   });
   const [weeks, setWeeks] = useState<GrowWeek[]>([]);
   const [harvest, setHarvest] = useState<GrowHarvest | null>(null);
+  const [pdfProgress, setPdfProgress] = useState<number | null>(null);
   const [images, setImages] = useState<GrowImage[]>([]);
   const [editingWeekId, setEditingWeekId] = useState<string | null>(null);
   const [weekForm, setWeekForm] = useState<WeekForm>(emptyWeekForm);
@@ -451,6 +364,29 @@ export default function GrowDetail() {
     }
   };
 
+  const exportPdf = async () => {
+    if (!grow) return;
+    setError("");
+    setPdfProgress(0);
+    try {
+      const result = await growPdf(grow, strain, weeks, harvest, images, t, setPdfProgress);
+      if (!result) {
+        setError(t("grows.pdf_too_large"));
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(result.blob);
+      link.download = `grow-${grow.name.replace(/[^a-zA-Z0-9]/g, "-")}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      if (result.missing) setError(t("grows.pdf_missing", { count: result.missing }));
+    } catch {
+      setError(t("grows.pdf_error"));
+    } finally {
+      setPdfProgress(null);
+    }
+  };
+
   const weekImages = (weekId: string) =>
     images.filter((img) => img.grow_week_id === weekId);
 
@@ -478,8 +414,9 @@ export default function GrowDetail() {
           )}
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button className="btn btn-secondary" onClick={() => exportGrowPDF(grow, strain, weeks, harvest, images, t)}>
-            <FileDown size={17} aria-hidden="true" /> {t("grows.pdf_export")}
+          <button className="btn btn-secondary" disabled={pdfProgress !== null} onClick={exportPdf}>
+            <FileDown size={17} aria-hidden="true" />
+            {pdfProgress === null ? t("grows.pdf_export") : `PDF · ${pdfProgress}/${images.length}`}
           </button>
           <button className="btn btn-primary" onClick={handleSaveGrow}>
             {saved ? <><Check size={17} aria-hidden="true" /> {t("common.saved")}</> : t("common.save")}
