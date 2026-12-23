@@ -1,8 +1,9 @@
 import { api } from "./client";
 import type { Grow, GrowEvent, GrowHarvest, GrowImage, GrowWeek, PaginatedResponse } from "../types";
 
-export function getGrows(status?: string, skip = 0, limit = 100) {
+export function getGrows(status?: string, skip = 0, limit = 100, search?: string) {
   const params = new URLSearchParams({ skip: String(skip), limit: String(limit) });
+  if (search) params.set("search", search);
   if (status) params.set("status", status);
   return api.get<PaginatedResponse<Grow>>(`/grows?${params}`);
 }

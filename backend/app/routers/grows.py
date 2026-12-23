@@ -71,15 +71,16 @@ def journal_week(start: date, entry: date) -> int:
 @router.get("", response_model=PaginatedResponse[GrowResponse])
 async def list_grows(
     status_filter: str | None = Query(None, alias="status"),
+    search: str | None = Query(None),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     items = await get_grows(
-        db, user_id=current_user.id, status=status_filter, skip=skip, limit=limit
+        db, user_id=current_user.id, status=status_filter, skip=skip, limit=limit, search=search
     )
-    total = await count_grows(db, user_id=current_user.id, status=status_filter)
+    total = await count_grows(db, user_id=current_user.id, status=status_filter, search=search)
     return PaginatedResponse(items=items, total=total, skip=skip, limit=limit)
 
 

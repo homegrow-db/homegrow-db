@@ -1,21 +1,25 @@
-import { ChevronLeft, ChevronRight, Images, LayoutGrid, List, Plus, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import SearchBar from "../components/SearchBar";
+import ViewToggle, { type View } from "../components/ViewToggle";
+import { useSearch } from "../hooks/useSearch";
+import { ChevronLeft, ChevronRight, Images, Plus, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getGrows, createGrow, deleteGrow, getGrowCoverUrl, getGrowImages, getGrowImageUrl } from "../api/grows";
-import { getStrains } from "../api/strains";
-import type { Grow, GrowImage, Strain } from "../types";
+import { useStrainOptions } from "../hooks/useStrainOptions";
+import type { Grow, GrowImage } from "../types";
 import ConfirmModal from "../components/ConfirmModal";
 import GrowProgress, { growEstimatedEnd, growCurrentWeek } from "../components/GrowProgress";
 
 export default function Grows() {
   const { t } = useTranslation();
   const [grows, setGrows] = useState<Grow[]>([]);
-  const [strains, setStrains] = useState<Strain[]>([]);
+  const { search, input } = useSearch();
+  const request = useRef(0);
   const [total, setTotal] = useState(0);
   const [form, setForm] = useState({ strain_id: "", name: "", start_date: "" });
   const [statusFilter, setStatusFilter] = useState("");
-  const [view, setView] = useState<"list" | "grid">("grid");
+  const [view, setView] = useState<View>("grid");
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
@@ -24,18 +28,20 @@ export default function Grows() {
   const [galleryLightbox, setGalleryLightbox] = useState<GrowImage | null>(null);
   const [galleryLoading, setGalleryLoading] = useState(false);
 
+  const strains = useStrainOptions(setError);
   const load = useCallback(
     async (status?: string) => {
       try {
-        const [g, st] = await Promise.all([getGrows(status || undefined), getStrains()]);
+        const current = ++request.current;
+        const g = await getGrows(status || undefined, 0, 100, search);
+        if (current !== request.current) return;
         setGrows(g.items);
         setTotal(g.total);
-        setStrains(st.items);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : t("common.error"));
       }
     },
-    []
+    [search, t]
   );
 
   useEffect(() => { load(statusFilter); }, [load, statusFilter]);
@@ -101,15 +107,15 @@ export default function Grows() {
   const strainMap = new Map(strains.map((s) => [s.id, s.name]));
 
   return (
-    <div>
+    <div className="search-page">
       <div className="page-header">
         <h1>{t("grows.title")} ({total})</h1>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div className="page-tools">
           <select
             className="select"
+            aria-label={t("grows.status")}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ width: "auto", minWidth: 160 }}
           >
             <option value="">{t("grows.all")}</option>
             <option value="planned">{t("grows.status_planned")}</option>
@@ -117,12 +123,10 @@ export default function Grows() {
             <option value="completed">{t("grows.status_completed")}</option>
             <option value="failed">{t("grows.status_failed")}</option>
           </select>
-          <div className="view-toggle">
-            <button className={view === "list" ? "active" : ""} onClick={() => setView("list")} title={t("grows.list_view")}><List size={18} aria-hidden="true" /></button>
-            <button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} title={t("grows.grid_view")}><LayoutGrid size={18} aria-hidden="true" /></button>
-          </div>
+          <ViewToggle view={view} onChange={setView} />
         </div>
       </div>
+      <SearchBar placeholder={t("grows.search_placeholder")} {...input} />
       {error && <div className="alert alert-error">{error}</div>}
       <div className="wizard-banner">
         <div><h2>{t("wizard.title")}</h2><p>{t("wizard.hint")}</p></div>
@@ -180,7 +184,7 @@ export default function Grows() {
               {grows.length === 0 && (
                 <tr>
                   <td colSpan={6} style={{ textAlign: "center", color: "var(--neutral-400)", padding: 32 }}>
-                    {t("grows.no_grows")}
+                    {search ? t("dashboard.no_results") : t("grows.no_grows")}
                   </td>
                 </tr>
               )}
@@ -214,7 +218,7 @@ export default function Grows() {
         <div className="grow-grid">
           {grows.length === 0 ? (
             <p style={{ color: "var(--neutral-400)", gridColumn: "1 / -1", textAlign: "center", padding: 32 }}>
-              {t("grows.no_grows")}
+              {search ? t("dashboard.no_results") : t("grows.no_grows")}
             </p>
           ) : (
             grows.map((g) => (

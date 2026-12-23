@@ -1,4 +1,8 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Dna, FileDown, LayoutGrid, List, Pencil, Plus, Trash2 } from "lucide-react";
+import SearchBar from "../components/SearchBar";
+import ViewToggle, { type View } from "../components/ViewToggle";
+import { useSearch } from "../hooks/useSearch";
+import StrainThumbnail from "../components/StrainThumbnail";
+import { ArrowDown, ArrowUp, ArrowUpDown, FileDown, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,24 +14,10 @@ import { collectionPdf } from "../utils/collectionPdf";
 import ConfirmModal from "../components/ConfirmModal";
 
 function StrainTile({ strain }: { strain: Strain }) {
-  const [imgError, setImgError] = useState(false);
-  const imgUrl = getStrainImageUrl(strain.id, "thumb");
-
   return (
     <div className="strain-tile">
       <Link to={`/strains/${strain.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-        <div className="strain-tile-img">
-          {!imgError ? (
-            <img
-              src={imgUrl}
-              alt={strain.name}
-              onError={() => setImgError(true)}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <Dna size={40} aria-hidden="true" />
-          )}
-        </div>
+        <StrainThumbnail id={strain.id} />
         <div className="strain-tile-body">
           <h3>{strain.name}</h3>
           {strain.breeder && <div className="meta">{strain.breeder}</div>}
@@ -54,23 +44,25 @@ export default function Strains() {
   const [exporting, setExporting] = useState(false);
   const [stockOnly, setStockOnly] = useState(false);
   const [name, setName] = useState("");
-  const [search, setSearch] = useState("");
-  const [view, setView] = useState<"list" | "grid">("grid");
+  const { search, input } = useSearch();
+  const [view, setView] = useState<View>("grid");
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const request = useRef(0);
 
   const load = useCallback(async (q: string, sb: string, so: "asc" | "desc") => {
     try {
+      const current = ++request.current;
       const data = await getStrains(0, 100, q || undefined, sb, so);
+      if (current !== request.current) return;
       setStrains(data.items);
       setTotal(data.total);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : t("common.error"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load(search, sortBy, sortOrder);
@@ -85,18 +77,12 @@ export default function Strains() {
     }
   };
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setSearch(value), 250);
-  };
-
   const exportPdf = async () => {
     setExporting(true);
     setError("");
     try {
       const rows: Strain[] = [];
-      const query = searchInput.current?.value;
+      const query = input.value;
       while (true) {
         const page = await getStrains(rows.length, 500, query, sortBy, sortOrder);
         rows.push(...page.items);
@@ -126,7 +112,6 @@ export default function Strains() {
     }
   };
 
-  const searchInput = useRef<HTMLInputElement>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,36 +147,12 @@ export default function Strains() {
   };
 
   return (
-    <div>
+    <div className="search-page">
       <div className="page-header">
         <h1>{t("strains.title")}{search ? ` (${total} ${t("common.search")})` : ` (${total})`}</h1>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <input
-            className="input"
-            placeholder={t("strains.search_placeholder")}
-            ref={searchInput}
-            defaultValue={search}
-            onChange={handleSearchChange}
-            style={{ width: 220 }}
-          />
-          <div className="view-toggle">
-            <button
-              className={view === "list" ? "active" : ""}
-              onClick={() => setView("list")}
-              title={t("grows.list_view")}
-            >
-              <List size={18} aria-hidden="true" />
-            </button>
-            <button
-              className={view === "grid" ? "active" : ""}
-              onClick={() => setView("grid")}
-              title={t("grows.grid_view")}
-            >
-              <LayoutGrid size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <ViewToggle view={view} onChange={setView} />
       </div>
+      <SearchBar placeholder={t("strains.search_placeholder")} {...input} />
       {error && <div className="alert alert-error">{error}</div>}
       <div className="form-card">
         <form className="inline-form" onSubmit={handleCreate}>

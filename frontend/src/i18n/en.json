@@ -242,6 +242,7 @@
     "pdf_error": "Could not create the PDF.",
     "gallery": "Gallery",
     "grid_view": "Grid view",
+    "search_placeholder": "Search grows by name or strain...",
     "list_view": "List view",
     "all": "All",
     "ongoing": "Ongoing",

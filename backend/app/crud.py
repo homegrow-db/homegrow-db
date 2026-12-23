@@ -298,29 +298,37 @@ async def create_grow(
     return grow
 
 
+def _filtered_grows(user_id: uuid.UUID, status: str | None, search: str | None):
+    query = select(Grow).where(Grow.user_id == user_id)
+    if status:
+        query = query.where(Grow.status == status)
+    if search:
+        pattern = f"%{search}%"
+        query = query.join(Strain, Grow.strain_id == Strain.id).where(
+            or_(Grow.name.ilike(pattern), Strain.name.ilike(pattern))
+        )
+    return query
+
+
 async def get_grows(
     db: AsyncSession,
     user_id: uuid.UUID,
     status: str | None = None,
     skip: int = 0,
     limit: int = 100,
+    search: str | None = None,
 ) -> list[Grow]:
-    query = select(Grow).where(Grow.user_id == user_id)
-    if status:
-        query = query.where(Grow.status == status)
-    query = query.order_by(Grow.start_date.desc()).offset(skip).limit(limit)
+    query = _filtered_grows(user_id, status, search)
+    query = query.order_by(Grow.start_date.desc(), Grow.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return list(result.scalars().all())
 
 
 async def count_grows(
-    db: AsyncSession, user_id: uuid.UUID, status: str | None = None
+    db: AsyncSession, user_id: uuid.UUID, status: str | None = None, search: str | None = None,
 ) -> int:
-    query = select(func.count()).select_from(Grow).where(Grow.user_id == user_id)
-    if status:
-        query = query.where(Grow.status == status)
-    result = await db.execute(query)
-    return result.scalar() or 0
+    query = _filtered_grows(user_id, status, search).with_only_columns(func.count(), maintain_column_froms=True)
+    return await db.scalar(query) or 0
 
 
 async def get_grow(db: AsyncSession, grow_id: uuid.UUID, user_id: uuid.UUID) -> Grow | None:

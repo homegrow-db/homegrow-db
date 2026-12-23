@@ -1,4 +1,5 @@
-import { Dna, Leaf, Search, Sprout, X } from "lucide-react";
+import SearchBar from "../components/SearchBar";
+import { Dna, Leaf, Sprout } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -39,7 +40,9 @@ export default function Dashboard() {
   const searchRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const latestSearch = useRef(0);
   const doSearch = useCallback((q: string) => {
+    const request = ++latestSearch.current;
     if (!q.trim()) {
       setSearchResults(null);
       setShowResults(false);
@@ -48,11 +51,12 @@ export default function Dashboard() {
     setSearchLoading(true);
     globalSearch(q)
       .then((res) => {
+        if (request !== latestSearch.current) return;
         setSearchResults(res);
         setShowResults(true);
       })
       .catch(() => {})
-      .finally(() => setSearchLoading(false));
+      .finally(() => { if (request === latestSearch.current) setSearchLoading(false); });
   }, []);
 
   useEffect(() => {
@@ -84,35 +88,25 @@ export default function Dashboard() {
   if (error) return <div className="alert alert-error">{error}</div>;
 
   return (
-    <div>
+    <div className="search-page">
       <div className="page-header">
         <h1>{t("dashboard.title")}</h1>
         <Link className="btn btn-primary" to="/wizard"><Sprout size={18} /> {t("wizard.title")}</Link>
       </div>
 
       <div className="search-wrapper" ref={searchRef}>
-        <div className="search-bar">
-          <span className="search-bar-icon"><Search size={19} aria-hidden="true" /></span>
-          <input
-            className="input"
-            type="text"
-            placeholder={t("dashboard.search_placeholder")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onFocus={() => { if (searchResults) setShowResults(true); }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                if (debounceRef.current) clearTimeout(debounceRef.current);
-                doSearch(searchQuery);
-              }
-            }}
-            autoComplete="off"
-          />
-          {searchQuery && (
-            <button className="search-bar-clear" aria-label={t("common.clear_search")} onClick={() => { setSearchQuery(""); setSearchResults(null); setShowResults(false); }}><X size={19} aria-hidden="true" /></button>
-          )}
-          {searchLoading && <span className="search-bar-spinner" />}
-        </div>
+        <SearchBar placeholder={t("dashboard.search_placeholder")} value={searchQuery}
+          loading={searchLoading} onFocus={() => { if (searchResults) setShowResults(true); }}
+          onChange={value => {
+            latestSearch.current++;
+            setSearchLoading(false);
+            setSearchQuery(value);
+            if (!value) { setSearchResults(null); setShowResults(false); }
+          }}
+          onSubmit={() => {
+            clearTimeout(debounceRef.current);
+            doSearch(searchQuery);
+          }} />
 
         {showResults && searchResults && (
           <div className="search-dropdown">

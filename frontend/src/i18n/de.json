@@ -242,6 +242,7 @@
     "pdf_error": "PDF konnte nicht erstellt werden.",
     "gallery": "Galerie",
     "grid_view": "Kachelansicht",
+    "search_placeholder": "Grows nach Namen oder Sorte durchsuchen...",
     "list_view": "Listenansicht",
     "all": "Alle",
     "ongoing": "Aktiv",

@@ -1,19 +1,25 @@
-import { ArrowDown, ArrowUp, FileDown, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { displayDate } from "../utils/journalDate";
+import SearchBar from "../components/SearchBar";
+import ViewToggle, { type View } from "../components/ViewToggle";
+import { useSearch } from "../hooks/useSearch";
+import StrainThumbnail from "../components/StrainThumbnail";
+import { Link } from "react-router-dom";
+import { ArrowDown, ArrowUp, FileDown, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { seedPdf } from "../utils/seedPdf";
 import { getSeeds, createSeed, updateSeed, deleteSeed } from "../api/seeds";
-import { getStrains } from "../api/strains";
-import type { Seed, Strain } from "../types";
+import { useStrainOptions } from "../hooks/useStrainOptions";
+import type { Seed } from "../types";
 import ConfirmModal from "../components/ConfirmModal";
 
 export default function Seeds() {
   const { t, i18n } = useTranslation();
   const [seeds, setSeeds] = useState<Seed[]>([]);
-  const [strains, setStrains] = useState<Strain[]>([]);
+  const [view, setView] = useState<View>("grid");
   const [total, setTotal] = useState(0);
   const [form, setForm] = useState({ strain_id: "", quantity: 1 });
-  const [searchQuery, setSearchQuery] = useState("");
+  const { search, input } = useSearch();
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
@@ -22,18 +28,20 @@ export default function Seeds() {
   const validQuantity = /^\d+$/.test(editQuantity) && Number.isSafeInteger(Number(editQuantity));
   const [sortBy, setSortBy] = useState("");
   const [sortOrder, setSortOrder] = useState("desc");
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const request = useRef(0);
+  const strains = useStrainOptions(setError);
 
   const load = useCallback(async (search?: string) => {
     try {
-      const [s, st] = await Promise.all([getSeeds({ search, sortBy: sortBy || undefined, sortOrder }), getStrains()]);
+      const current = ++request.current;
+      const s = await getSeeds({ search, sortBy: sortBy || undefined, sortOrder });
+      if (current !== request.current) return;
       setSeeds(s.items);
       setTotal(s.total);
-      setStrains(st.items);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : t("common.error"));
     }
-  }, [sortBy, sortOrder]);
+  }, [sortBy, sortOrder, t]);
 
   const handleSort = (field: string) => {
     if (sortBy === field) {
@@ -44,13 +52,8 @@ export default function Seeds() {
     }
   };
 
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => load(searchQuery || undefined), 300);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [searchQuery, load]);
-
-  const refresh = useCallback(() => load(searchQuery || undefined), [load, searchQuery]);
+  const refresh = useCallback(() => load(search || undefined), [load, search]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +101,32 @@ export default function Seeds() {
 
   const strainMap = new Map(strains.map((s) => [s.id, s.name]));
 
+  const emptyLabel = search ? t("dashboard.no_results") : t("seeds.no_seeds");
+  const quantityField = (
+    <input className="input" type="number" min={0} required aria-label={t("seeds.quantity")}
+      value={editQuantity} onChange={event => setEditQuantity(event.target.value)} />
+  );
+  const sourceField = (
+    <input className="input" aria-label={t("seeds.source")} value={editSource}
+      onChange={event => setEditSource(event.target.value)} autoFocus
+      onKeyDown={event => {
+        if (event.key === "Enter") void handleSaveEdit();
+        if (event.key === "Escape") setEditId(null);
+      }} />
+  );
+  const editActions = (
+    <>
+      <button className="btn btn-primary btn-sm" disabled={!validQuantity} onClick={handleSaveEdit}>{t("common.save")}</button>
+      <button className="btn btn-secondary btn-sm" onClick={() => setEditId(null)}>{t("common.cancel")}</button>
+    </>
+  );
+  const actions = (seed: Seed) => (
+    <div className="seed-actions">
+      <button className="btn-icon" onClick={() => handleEdit(seed)} title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></button>
+      <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(seed.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
+    </div>
+  );
+
   const sortArrow = (field: string) => {
     if (sortBy !== field) return null;
     const Icon = sortOrder === "asc" ? ArrowUp : ArrowDown;
@@ -105,34 +134,18 @@ export default function Seeds() {
   };
 
   return (
-    <div>
+    <div className="search-page">
       <div className="page-header">
         <h1>{t("seeds.title")} ({total})</h1>
-        <button className="btn btn-secondary" onClick={() => seedPdf(seeds, strainMap, t, i18n.language).save(`seeds-${new Date().toISOString().slice(0, 10)}.pdf`)}>
-          <FileDown size={17} aria-hidden="true" /> {t("seeds.pdf_export")}
-        </button>
+        <div className="page-tools">
+          <button className="btn btn-secondary" onClick={() => seedPdf(seeds, strainMap, t, i18n.language).save(`seeds-${new Date().toISOString().slice(0, 10)}.pdf`)}>
+            <FileDown size={17} aria-hidden="true" /> {t("seeds.pdf_export")}
+          </button>
+          <ViewToggle view={view} onChange={setView} />
+        </div>
       </div>
+      <SearchBar placeholder={t("seeds.search_placeholder")} {...input} />
       {error && <div className="alert alert-error">{error}</div>}
-      <div className="search-bar" style={{ marginBottom: 20 }}>
-        <span className="search-bar-icon"><Search size={19} aria-hidden="true" /></span>
-        <input
-          className="input"
-          type="text"
-          placeholder={t("seeds.search_placeholder")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              if (debounceRef.current) clearTimeout(debounceRef.current);
-              refresh();
-            }
-          }}
-          autoComplete="off"
-        />
-        {searchQuery && (
-          <button className="search-bar-clear" aria-label={t("common.clear_search")} onClick={() => setSearchQuery("")}><X size={19} aria-hidden="true" /></button>
-        )}
-      </div>
       <div className="form-card">
         <form className="inline-form" onSubmit={handleCreate}>
           <select
@@ -160,78 +173,73 @@ export default function Seeds() {
           </button>
         </form>
       </div>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th className="sortable" onClick={() => handleSort("strain_name")}>
-                {t("seeds.strain")} {sortArrow("strain_name")}
-              </th>
-              <th className="sortable" onClick={() => handleSort("quantity")}>
-                {t("seeds.quantity")} {sortArrow("quantity")}
-              </th>
-              <th className="sortable" onClick={() => handleSort("source")}>
-                {t("seeds.source")} {sortArrow("source")}
-              </th>
-              <th style={{ width: 100 }}>{t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {seeds.length === 0 && (
+      {seeds.length === 0 ? (
+        <p className="seed-empty">{emptyLabel}</p>
+      ) : view === "grid" ? (
+        <div className="strain-grid">
+          {seeds.map(seed => (
+            <article key={seed.id} className="strain-tile seed-tile">
+              <Link to={`/strains/${seed.strain_id}`}>
+                <StrainThumbnail id={seed.strain_id} />
+                <div className="strain-tile-body">
+                  <h3>{strainMap.get(seed.strain_id) ?? seed.strain_id}</h3>
+                  {seed.source && <div className="meta">{t("seeds.source")}: {seed.source}</div>}
+                  {seed.purchase_date && <div className="meta">{t("seeds.purchase_date")}: {displayDate(seed.purchase_date, i18n.language)}</div>}
+                </div>
+              </Link>
+              {editId === seed.id ? (
+                <div className="seed-editor">
+                  <label>{t("seeds.quantity")}{quantityField}</label>
+                  <label>{t("seeds.source")}{sourceField}</label>
+                  <div className="seed-actions">{editActions}</div>
+                </div>
+              ) : (
+                <div className="strain-tile-footer">
+                  <span className="seed-badge">{t("seeds.quantity")}: {seed.quantity}</span>
+                  {actions(seed)}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td colSpan={4} style={{ textAlign: "center", color: "var(--neutral-400)", padding: 32 }}>
-                  {t("seeds.no_seeds")}
-                </td>
+                <th className="sortable" onClick={() => handleSort("strain_name")}>
+                  {t("seeds.strain")} {sortArrow("strain_name")}
+                </th>
+                <th className="sortable" onClick={() => handleSort("quantity")}>
+                  {t("seeds.quantity")} {sortArrow("quantity")}
+                </th>
+                <th className="sortable" onClick={() => handleSort("source")}>
+                  {t("seeds.source")} {sortArrow("source")}
+                </th>
+                <th style={{ width: 100 }}>{t("common.actions")}</th>
               </tr>
-            )}
-            {seeds.map((s) => (
-              <tr key={s.id}>
-                <td style={{ fontWeight: 500, cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{strainMap.get(s.strain_id) ?? s.strain_id}</td>
-                <td>
-                  {editId === s.id ? (
-                    <input
-                      className="input"
-                      type="number"
-                      value={editQuantity}
-                      onChange={(e) => setEditQuantity(e.target.value)}
-                      min={0}
-                      style={{ padding: "4px 8px", fontSize: "0.85rem", width: 70 }}
-                    />
-                  ) : (
-                    <span style={{ cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{s.quantity}</span>
-                  )}
-                </td>
-                <td>
-                  {editId === s.id ? (
-                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      <input
-                        className="input"
-                        value={editSource}
-                        onChange={(e) => setEditSource(e.target.value)}
-                        style={{ padding: "4px 8px", fontSize: "0.85rem", flex: 1 }}
-                        autoFocus
-                        onKeyDown={(e) => { if (e.key === "Enter") handleSaveEdit(); if (e.key === "Escape") setEditId(null); }}
-                      />
-                      <button className="btn btn-primary btn-sm" disabled={!validQuantity} onClick={handleSaveEdit} style={{ padding: "4px 10px" }}>{t("common.save")}</button>
-                      <button className="btn btn-secondary btn-sm" onClick={() => setEditId(null)} style={{ padding: "4px 10px" }}>{t("common.cancel")}</button>
-                    </div>
-                  ) : (
-                    <span style={{ cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{s.source || <span style={{ color: "var(--neutral-400)" }}>-</span>}</span>
-                  )}
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  {editId !== s.id ? (
-                    <>
-                      <button className="btn-icon" onClick={() => handleEdit(s)} title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></button>
-                      <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(s.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
-                    </>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {seeds.map(s => (
+                <tr key={s.id}>
+                  <td style={{ fontWeight: 500, cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{strainMap.get(s.strain_id) ?? s.strain_id}</td>
+                  <td>
+                    {editId === s.id ? quantityField : (
+                      <span style={{ cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{s.quantity}</span>
+                    )}
+                  </td>
+                  <td>
+                    {editId === s.id ? sourceField : (
+                      <span style={{ cursor: "pointer" }} onClick={() => handleEdit(s)} title={t("common.edit")}>{s.source || "–"}</span>
+                    )}
+                  </td>
+                  <td>{editId === s.id ? <div className="seed-actions">{editActions}</div> : actions(s)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <ConfirmModal
         open={deleteTarget !== null}
         title={t("seeds.delete_confirm_title")}
