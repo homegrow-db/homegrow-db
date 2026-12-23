@@ -268,6 +268,9 @@
     "temperature_placeholder": "z.B. 24\u00B0C"
   },
   "common": {
+    "previous_image": "Vorheriges Bild",
+    "next_image": "Nächstes Bild",
+    "clear_search": "Suche leeren",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",

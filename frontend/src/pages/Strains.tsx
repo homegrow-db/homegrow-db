@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ArrowUpDown, Dna, FileDown, LayoutGrid, List, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,7 @@ function StrainTile({ strain }: { strain: Strain }) {
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (
-            <span>&#127807; {strain.name.charAt(0)}</span>
+            <Dna size={40} aria-hidden="true" />
           )}
         </div>
         <div className="strain-tile-body">
@@ -156,8 +157,8 @@ export default function Strains() {
   };
 
   const sortArrow = (field: string) => {
-    if (sortBy !== field) return " \u2195";
-    return sortOrder === "asc" ? " \u2191" : " \u2193";
+    if (sortBy !== field) return <ArrowUpDown size={14} aria-hidden="true" />;
+    return sortOrder === "asc" ? <ArrowUp size={14} aria-hidden="true" /> : <ArrowDown size={14} aria-hidden="true" />;
   };
 
   return (
@@ -179,14 +180,14 @@ export default function Strains() {
               onClick={() => setView("list")}
               title={t("grows.list_view")}
             >
-              &#9776;
+              <List size={18} aria-hidden="true" />
             </button>
             <button
               className={view === "grid" ? "active" : ""}
               onClick={() => setView("grid")}
               title={t("grows.grid_view")}
             >
-              &#9638;
+              <LayoutGrid size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -203,7 +204,7 @@ export default function Strains() {
             style={{ minWidth: 260 }}
           />
           <FloweringTypeSelect value={floweringType} onChange={setFloweringType} />
-          <button type="submit" className="btn btn-primary">+ {t("strains.create")}</button>
+          <button type="submit" className="btn btn-primary"><Plus size={17} aria-hidden="true" /> {t("strains.create")}</button>
         </form>
       </div>
 
@@ -213,7 +214,7 @@ export default function Strains() {
           {" "}{t("strains.stock_only")}
         </label>
         <button className="btn btn-secondary" disabled={exporting || !total} onClick={exportPdf}>
-          {exporting ? t("common.loading") : t("strains.export_pdf")}
+          <FileDown size={17} aria-hidden="true" /> {exporting ? t("common.loading") : t("strains.export_pdf")}
         </button>
       </div>
 
@@ -272,8 +273,8 @@ export default function Strains() {
                     ) : "-"}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    <Link to={`/strains/${s.id}/edit`} className="btn-icon" title={t("common.edit")}>&#9998;</Link>
-                    <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(s.id)} title={t("common.delete")}>&#128465;</button>
+                    <Link to={`/strains/${s.id}/edit`} className="btn-icon" title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></Link>
+                    <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(s.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
                   </td>
                 </tr>
               ))}

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Images, LayoutGrid, List, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -117,8 +118,8 @@ export default function Grows() {
             <option value="failed">{t("grows.status_failed")}</option>
           </select>
           <div className="view-toggle">
-            <button className={view === "list" ? "active" : ""} onClick={() => setView("list")} title={t("grows.list_view")}>&#9776;</button>
-            <button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} title={t("grows.grid_view")}>&#9638;</button>
+            <button className={view === "list" ? "active" : ""} onClick={() => setView("list")} title={t("grows.list_view")}><List size={18} aria-hidden="true" /></button>
+            <button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} title={t("grows.grid_view")}><LayoutGrid size={18} aria-hidden="true" /></button>
           </div>
         </div>
       </div>
@@ -154,7 +155,7 @@ export default function Grows() {
             style={{ width: 160 }}
           />
           <button type="submit" className="btn btn-primary">
-            + {t("grows.create")}
+            <Plus size={17} aria-hidden="true" /> {t("grows.create")}
           </button>
         </form>
       </div>
@@ -195,7 +196,7 @@ export default function Grows() {
                     </span>
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(g.id)} title={t("common.delete")}>&#128465;</button>
+                    <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(g.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
                   </td>
                 </tr>
               ))}
@@ -241,8 +242,8 @@ export default function Grows() {
                   </div>
                 </Link>
                 <div className="grow-tile-footer">
-                  <button className="btn btn-secondary btn-sm" onClick={() => handleOpenGallery(g.id)} title={t("grows.gallery")}>&#128247; {t("grows.gallery")}</button>
-                  <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(g.id)} title={t("common.delete")}>&#128465;</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => handleOpenGallery(g.id)} title={t("grows.gallery")}><Images size={16} aria-hidden="true" /> {t("grows.gallery")}</button>
+                  <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(g.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
                 </div>
               </div>
             ))
@@ -261,7 +262,7 @@ export default function Grows() {
 
       {galleryGrowId && (
         <div className="lightbox-overlay" onClick={handleCloseGallery}>
-          <button className="lightbox-close" onClick={handleCloseGallery}>&times;</button>
+          <button className="lightbox-close" aria-label={t("common.close")} onClick={handleCloseGallery}><X size={19} aria-hidden="true" /></button>
           <div className="gallery-modal" onClick={(e) => e.stopPropagation()}>
             {galleryLoading ? (
               <p style={{ textAlign: "center", padding: 40, color: "var(--neutral-400)" }}>{t("common.loading")}</p>
@@ -287,12 +288,12 @@ export default function Grows() {
         const next = idx < galleryImages.length - 1 ? galleryImages[idx + 1] : null;
         return (
           <div className="lightbox-overlay" onClick={() => setGalleryLightbox(null)} style={{ zIndex: 1100 }}>
-            <button className="lightbox-close" onClick={() => setGalleryLightbox(null)}>&times;</button>
+            <button className="lightbox-close" aria-label={t("common.close")} onClick={() => setGalleryLightbox(null)}><X size={19} aria-hidden="true" /></button>
             {prev && (
-              <button className="lightbox-nav lightbox-prev" onClick={(e) => { e.stopPropagation(); setGalleryLightbox(prev); }}>&lsaquo;</button>
+              <button className="lightbox-nav lightbox-prev" aria-label={t("common.previous_image")} onClick={(e) => { e.stopPropagation(); setGalleryLightbox(prev); }}><ChevronLeft size={28} aria-hidden="true" /></button>
             )}
             {next && (
-              <button className="lightbox-nav lightbox-next" onClick={(e) => { e.stopPropagation(); setGalleryLightbox(next); }}>&rsaquo;</button>
+              <button className="lightbox-nav lightbox-next" aria-label={t("common.next_image")} onClick={(e) => { e.stopPropagation(); setGalleryLightbox(next); }}><ChevronRight size={28} aria-hidden="true" /></button>
             )}
             <img src={getGrowImageUrl(galleryLightbox.id)} alt={galleryLightbox.file_name}
               className="lightbox-image" onClick={(e) => e.stopPropagation()} />

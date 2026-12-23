@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, FileDown, Pencil, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -68,6 +69,7 @@ function Lightbox({
   onNavigate: (img: GrowImage) => void;
   getImageUrl: (id: string) => string;
 }) {
+  const { t } = useTranslation();
   const currentIndex = images.findIndex((img) => img.id === image.id);
 
   useEffect(() => {
@@ -88,12 +90,12 @@ function Lightbox({
 
   return (
     <div className="lightbox-overlay" onClick={onClose}>
-      <button className="lightbox-close" onClick={onClose}>&times;</button>
+      <button className="lightbox-close" aria-label={t("common.close")} onClick={onClose}><X size={19} aria-hidden="true" /></button>
       {currentIndex > 0 && (
-        <button className="lightbox-nav lightbox-prev" onClick={(e) => { e.stopPropagation(); onNavigate(images[currentIndex - 1]); }}>&lsaquo;</button>
+        <button className="lightbox-nav lightbox-prev" aria-label={t("common.previous_image")} onClick={(e) => { e.stopPropagation(); onNavigate(images[currentIndex - 1]); }}><ChevronLeft size={28} aria-hidden="true" /></button>
       )}
       {currentIndex < images.length - 1 && (
-        <button className="lightbox-nav lightbox-next" onClick={(e) => { e.stopPropagation(); onNavigate(images[currentIndex + 1]); }}>&rsaquo;</button>
+        <button className="lightbox-nav lightbox-next" aria-label={t("common.next_image")} onClick={(e) => { e.stopPropagation(); onNavigate(images[currentIndex + 1]); }}><ChevronRight size={28} aria-hidden="true" /></button>
       )}
       <img src={getImageUrl(image.id)} alt={image.file_name}
         className="lightbox-image" onClick={(e) => e.stopPropagation()} />
@@ -463,7 +465,7 @@ export default function GrowDetail() {
       <div className="page-header">
         <div>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate("/grows")} style={{ marginBottom: 8 }}>
-            &larr; {t("common.back")}
+            <ArrowLeft size={17} aria-hidden="true" /> {t("common.back")}
           </button>
           <h1>{grow.name}</h1>
           <span className={`badge badge-${grow.status}`} style={{ marginLeft: 8, verticalAlign: "middle" }}>
@@ -477,10 +479,10 @@ export default function GrowDetail() {
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button className="btn btn-secondary" onClick={() => exportGrowPDF(grow, strain, weeks, harvest, images, t)}>
-            &#128196; {t("grows.pdf_export")}
+            <FileDown size={17} aria-hidden="true" /> {t("grows.pdf_export")}
           </button>
           <button className="btn btn-primary" onClick={handleSaveGrow}>
-            {saved ? `\u2713 ${t("common.saved")}` : t("common.save")}
+            {saved ? <><Check size={17} aria-hidden="true" /> {t("common.saved")}</> : t("common.save")}
           </button>
         </div>
       </div>
@@ -667,8 +669,8 @@ export default function GrowDetail() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                   <h3 style={{ margin: 0, fontSize: "1rem" }}>{t("grows.week")} {week.week_number}</h3>
                   <div style={{ display: "flex", gap: 4 }}>
-                    <button className="btn-icon" onClick={() => startEditWeek(week)} title={t("common.edit")}>&#9998;</button>
-                    <button className="btn-icon btn-icon-danger" onClick={() => setDeleteTarget({ type: "week", id: week.id })} title={t("common.delete")}>&#128465;</button>
+                    <button className="btn-icon" onClick={() => startEditWeek(week)} title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></button>
+                    <button className="btn-icon btn-icon-danger" onClick={() => setDeleteTarget({ type: "week", id: week.id })} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
                   </div>
                 </div>
                 <div className="detail-grid" style={{ fontSize: "0.9rem" }}>
@@ -707,7 +709,7 @@ export default function GrowDetail() {
                 {showHarvestForm ? t("common.cancel") : t("common.edit")}
               </button>
               <button className="btn btn-secondary btn-sm btn-icon-danger" style={{ border: "1px solid var(--danger)" }} onClick={() => setDeleteTarget({ type: "harvest" })}>
-                &#128465; {t("common.delete")}
+                <Trash2 size={17} aria-hidden="true" /> {t("common.delete")}
               </button>
             </div>
           ) : (

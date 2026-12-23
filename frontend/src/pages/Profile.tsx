@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
@@ -188,7 +189,7 @@ export default function Profile() {
       <div className="page-header">
         <h1>{t("profile.title")}</h1>
         <button className="btn btn-primary" onClick={handleSave}>
-          {saved ? `\u2713 ${t("profile.saved")}` : t("profile.save")}
+          {saved ? <><Check size={17} aria-hidden="true" /> {t("profile.saved")}</> : t("profile.save")}
         </button>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
@@ -291,7 +292,7 @@ export default function Profile() {
             ) : (
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-                  <span style={{ color: "var(--green-500)", fontSize: "1.2rem" }}>&#10003;</span>
+                  <span style={{ color: "var(--green-500)", fontSize: "1.2rem" }}><Check size={20} aria-hidden="true" /></span>
                   <span style={{ fontWeight: 600 }}>{t("profile.2fa_active")}</span>
                 </div>
                 <div className="form-row">

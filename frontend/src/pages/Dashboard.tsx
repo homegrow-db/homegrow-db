@@ -1,3 +1,4 @@
+import { Dna, Leaf, Search, Sprout, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -90,7 +91,7 @@ export default function Dashboard() {
 
       <div className="search-wrapper" ref={searchRef}>
         <div className="search-bar">
-          <span className="search-bar-icon">&#128269;</span>
+          <span className="search-bar-icon"><Search size={19} aria-hidden="true" /></span>
           <input
             className="input"
             type="text"
@@ -107,7 +108,7 @@ export default function Dashboard() {
             autoComplete="off"
           />
           {searchQuery && (
-            <button className="search-bar-clear" onClick={() => { setSearchQuery(""); setSearchResults(null); setShowResults(false); }}>&times;</button>
+            <button className="search-bar-clear" aria-label={t("common.clear_search")} onClick={() => { setSearchQuery(""); setSearchResults(null); setShowResults(false); }}><X size={19} aria-hidden="true" /></button>
           )}
           {searchLoading && <span className="search-bar-spinner" />}
         </div>
@@ -123,7 +124,7 @@ export default function Dashboard() {
                     <div className="search-group-header">{t("nav.strains")} ({searchResults.total_strains})</div>
                     {searchResults.strains.map((s) => (
                       <Link key={s.id} to={`/strains/${s.id}`} className="search-item" onClick={() => setShowResults(false)}>
-                        <span className="search-item-icon">&#127807;</span>
+                        <span className="search-item-icon"><Dna size={20} aria-hidden="true" /></span>
                         <div className="search-item-body">
                           <span className="search-item-title">{s.name}</span>
                           <span className="search-item-sub">{s.breeder}{s.genetics ? ` \u00B7 ${s.genetics}` : ""}</span>
@@ -137,7 +138,7 @@ export default function Dashboard() {
                     <div className="search-group-header">{t("nav.grows")} ({searchResults.total_grows})</div>
                     {searchResults.grows.map((g) => (
                       <Link key={g.id} to={`/grows/${g.id}`} className="search-item" onClick={() => setShowResults(false)}>
-                        <span className="search-item-icon">&#127804;</span>
+                        <span className="search-item-icon"><Leaf size={20} aria-hidden="true" /></span>
                         <div className="search-item-body">
                           <span className="search-item-title">{g.name}</span>
                           <span className="search-item-sub">{g.start_date}{g.end_date ? ` - ${g.end_date}` : ""} \u00B7 {g.status}</span>
@@ -154,17 +155,17 @@ export default function Dashboard() {
 
       <div className="stats-grid">
         <Link to="/strains" className="stat-card" style={{ textDecoration: "none", color: "inherit" }}>
-          <div className="stat-card-icon green">{'\u{1F9EC}'}</div>
+          <div className="stat-card-icon green"><Dna size={22} aria-hidden="true" /></div>
           <div className="stat-card-label">{t("dashboard.total_strains")}</div>
           <div className="stat-card-value">{strainCount}</div>
         </Link>
         <Link to="/seeds" className="stat-card" style={{ textDecoration: "none", color: "inherit" }}>
-          <div className="stat-card-icon blue">{'\u{1F331}'}</div>
+          <div className="stat-card-icon blue"><Sprout size={22} aria-hidden="true" /></div>
           <div className="stat-card-label">{t("dashboard.total_seeds")}</div>
           <div className="stat-card-value">{seedCount}</div>
         </Link>
         <Link to="/grows" className="stat-card" style={{ textDecoration: "none", color: "inherit" }}>
-          <div className="stat-card-icon orange">{'\u{1F33F}'}</div>
+          <div className="stat-card-icon orange"><Leaf size={22} aria-hidden="true" /></div>
           <div className="stat-card-label">{t("dashboard.total_grows")}</div>
           <div className="stat-card-value">{growCount}</div>
         </Link>

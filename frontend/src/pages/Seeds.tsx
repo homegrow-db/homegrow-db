@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, FileDown, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import jsPDF from "jspdf";
@@ -121,17 +122,23 @@ export default function Seeds() {
 
   const strainMap = new Map(strains.map((s) => [s.id, s.name]));
 
+  const sortArrow = (field: string) => {
+    if (sortBy !== field) return null;
+    const Icon = sortOrder === "asc" ? ArrowUp : ArrowDown;
+    return <Icon size={14} aria-hidden="true" />;
+  };
+
   return (
     <div>
       <div className="page-header">
         <h1>{t("seeds.title")} ({total})</h1>
         <button className="btn btn-secondary" onClick={() => exportPDF(seeds, strainMap, t)}>
-          &#128196; {t("seeds.pdf_export")}
+          <FileDown size={17} aria-hidden="true" /> {t("seeds.pdf_export")}
         </button>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="search-bar" style={{ marginBottom: 20 }}>
-        <span className="search-bar-icon">&#128269;</span>
+        <span className="search-bar-icon"><Search size={19} aria-hidden="true" /></span>
         <input
           className="input"
           type="text"
@@ -147,7 +154,7 @@ export default function Seeds() {
           autoComplete="off"
         />
         {searchQuery && (
-          <button className="search-bar-clear" onClick={() => setSearchQuery("")}>&times;</button>
+          <button className="search-bar-clear" aria-label={t("common.clear_search")} onClick={() => setSearchQuery("")}><X size={19} aria-hidden="true" /></button>
         )}
       </div>
       <div className="form-card">
@@ -173,7 +180,7 @@ export default function Seeds() {
             style={{ width: 80 }}
           />
           <button type="submit" className="btn btn-primary">
-            + {t("seeds.create")}
+            <Plus size={17} aria-hidden="true" /> {t("seeds.create")}
           </button>
         </form>
       </div>
@@ -182,13 +189,13 @@ export default function Seeds() {
           <thead>
             <tr>
               <th className="sortable" onClick={() => handleSort("strain_name")}>
-                {t("seeds.strain")} {sortBy === "strain_name" ? (sortOrder === "asc" ? " \u25B2" : " \u25BC") : ""}
+                {t("seeds.strain")} {sortArrow("strain_name")}
               </th>
               <th className="sortable" onClick={() => handleSort("quantity")}>
-                {t("seeds.quantity")} {sortBy === "quantity" ? (sortOrder === "asc" ? " \u25B2" : " \u25BC") : ""}
+                {t("seeds.quantity")} {sortArrow("quantity")}
               </th>
               <th className="sortable" onClick={() => handleSort("source")}>
-                {t("seeds.source")} {sortBy === "source" ? (sortOrder === "asc" ? " \u25B2" : " \u25BC") : ""}
+                {t("seeds.source")} {sortArrow("source")}
               </th>
               <th style={{ width: 100 }}>{t("common.actions")}</th>
             </tr>
@@ -239,8 +246,8 @@ export default function Seeds() {
                 <td style={{ whiteSpace: "nowrap" }}>
                   {editId !== s.id ? (
                     <>
-                      <button className="btn-icon" onClick={() => handleEdit(s)} title={t("common.edit")}>&#9998;</button>
-                      <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(s.id)} title={t("common.delete")}>&#128465;</button>
+                      <button className="btn-icon" onClick={() => handleEdit(s)} title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></button>
+                      <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(s.id)} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>
                     </>
                   ) : null}
                 </td>

@@ -1,3 +1,4 @@
+import { Dna, LayoutDashboard, Leaf, LogOut, Menu, Moon, Sprout, Sun, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -48,10 +49,10 @@ export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = [
-    { path: "/", label: t("nav.dashboard"), icon: "\u{1F3E0}" },
-    { path: "/strains", label: t("nav.strains"), icon: "\u{1F9EC}" },
-    { path: "/seeds", label: t("nav.seeds"), icon: "\u{1F331}" },
-    { path: "/grows", label: t("nav.grows"), icon: "\u{1F33F}" },
+    { path: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { path: "/strains", label: t("nav.strains"), icon: Dna },
+    { path: "/seeds", label: t("nav.seeds"), icon: Sprout },
+    { path: "/grows", label: t("nav.grows"), icon: Leaf },
   ];
 
   const handleLogout = () => {
@@ -75,12 +76,12 @@ export default function Layout() {
         <div className="sidebar-header-row">
           <div className="sidebar-brand">
             <h2>
-              <span className="brand-icon">{'\u262E'}</span>
+              <span className="brand-icon"><img src="/favicon.svg" alt="" /></span>
               Homegrow DB
             </h2>
           </div>
           <button className="sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
-            &times;
+            <X size={19} aria-hidden="true" />
           </button>
         </div>
         <Link to="/profile" className="sidebar-user" style={{ textDecoration: "none", color: "inherit" }} onClick={() => setSidebarOpen(false)}>
@@ -98,22 +99,22 @@ export default function Layout() {
               className={isActive(item.path) ? "active" : ""}
               onClick={() => setSidebarOpen(false)}
             >
-              <span className="sidebar-nav-icon">{item.icon}</span>
+              <span className="sidebar-nav-icon"><item.icon size={19} aria-hidden="true" /></span>
               {item.label}
             </Link>
           ))}
         </nav>
         <div className="sidebar-footer">
           <Link to="/profile" className={isActive("/profile") ? "active" : ""} onClick={() => setSidebarOpen(false)}>
-            <span className="sidebar-nav-icon">&#9881;</span>
+            <span className="sidebar-nav-icon"><UserRound size={19} aria-hidden="true" /></span>
             {t("nav.profile")}
           </Link>
           <button onClick={() => { toggleTheme(); setSidebarOpen(false); }} title={theme === "dark" ? t("nav.light_theme") : t("nav.dark_theme")}>
-            <span className="sidebar-nav-icon">{theme === "dark" ? "\u2600" : "\u263E"}</span>
+            <span className="sidebar-nav-icon">{theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}</span>
             {theme === "dark" ? t("nav.light_theme") : t("nav.dark_theme")}
           </button>
           <button onClick={handleLogout}>
-            <span className="sidebar-nav-icon">&#10140;</span>
+            <span className="sidebar-nav-icon"><LogOut size={19} aria-hidden="true" /></span>
             {t("nav.logout")}
           </button>
         </div>
@@ -123,7 +124,7 @@ export default function Layout() {
       <div className="main-content">
         <header className="main-header">
           <button className="hamburger" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-            <span /><span /><span />
+            <Menu size={23} aria-hidden="true" />
           </button>
           <h1>{navItems.find((i) => isActive(i.path))?.label || t("nav.profile")}</h1>
           <div />
@@ -140,7 +141,7 @@ export default function Layout() {
             to={item.path}
             className={`bottom-nav-item ${isActive(item.path) ? "active" : ""}`}
           >
-            <span className="bottom-nav-icon">{item.icon}</span>
+            <span className="bottom-nav-icon"><item.icon size={19} aria-hidden="true" /></span>
             <span className="bottom-nav-label">{item.label}</span>
           </Link>
         ))}

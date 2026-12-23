@@ -70,7 +70,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="logo-icon">{'\u262E'}</div>
+        <div className="logo-icon"><img src="/favicon.svg" alt="" /></div>
         <h1>{t("auth.login_title")}</h1>
         <p className="subtitle">{tempToken ? t("auth.login_2fa_subtitle") : t("auth.login_subtitle")}</p>
         {error && <div className="alert alert-error">{error}</div>}

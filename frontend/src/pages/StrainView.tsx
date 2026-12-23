@@ -1,3 +1,4 @@
+import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
 import { loadImageDataUrl } from "../utils/loadImageDataUrl";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -183,7 +184,7 @@ export default function StrainView() {
       <div className="page-header">
         <div>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate("/strains")} style={{ marginBottom: 8 }}>
-            &larr; {t("common.back")}
+            <ArrowLeft size={17} aria-hidden="true" /> {t("common.back")}
           </button>
           <h1>{strain.name}</h1>
         </div>
@@ -191,10 +192,10 @@ export default function StrainView() {
           <span className="seed-badge">{strain.seed_count} {t("strains.seeds")}</span>
           <span className="seed-badge">{strain.grow_count} {t("strains.grows")}</span>
           <button className="btn btn-secondary" onClick={handleExportPDF} disabled={exporting}>
-            {exporting ? t("common.loading") : `\u{1F4C4} ${t("strains.export_pdf")}`}
+            <FileDown size={17} aria-hidden="true" /> {exporting ? t("common.loading") : t("strains.export_pdf")}
           </button>
           <button className="btn btn-primary" onClick={() => navigate(`/strains/${strain.id}/edit`)}>
-            &#9998; {t("common.edit")}
+            <Pencil size={16} aria-hidden="true" /> {t("common.edit")}
           </button>
         </div>
       </div>
@@ -288,7 +289,7 @@ export default function StrainView() {
 
       {lightboxOpen && (
         <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>
-          <button className="lightbox-close" onClick={() => setLightboxOpen(false)}>&times;</button>
+          <button className="lightbox-close" aria-label={t("common.close")} onClick={() => setLightboxOpen(false)}><X size={19} aria-hidden="true" /></button>
           <img src={fullUrl ?? undefined} alt={strain.name} onClick={(e) => e.stopPropagation()} className="lightbox-image" />
         </div>
       )}

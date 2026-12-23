@@ -1,3 +1,4 @@
+import { CircleHelp, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -38,11 +39,11 @@ export default function HelpButton() {
 
   return (
     <>
-      <button className="help-btn" onClick={() => setOpen(true)} title={t("nav.help")}>?</button>
+      <button className="help-btn" onClick={() => setOpen(true)} title={t("nav.help")}><CircleHelp size={20} aria-hidden="true" /></button>
       {open && (
         <div className="help-overlay" onClick={() => setOpen(false)}>
           <div className="help-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="help-close" onClick={() => setOpen(false)}>&times;</button>
+            <button className="help-close" aria-label={t("common.close")} onClick={() => setOpen(false)}><X size={19} aria-hidden="true" /></button>
             <div className="help-content">
               {HELP_TEXT.split("\n").map((line, i) => {
                 if (line.startsWith("**") && line.endsWith("**")) {

@@ -1,3 +1,4 @@
+import { ArrowLeft, Check } from "lucide-react";
 import FloweringTypeSelect from "../components/FloweringTypeSelect";
 import type { Strain } from "../types";
 import { useEffect, useState } from "react";
@@ -91,12 +92,12 @@ export default function StrainDetail() {
       <div className="page-header">
         <div>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/strains/${id}`)} style={{ marginBottom: 8 }}>
-            &larr; {t("common.back")}
+            <ArrowLeft size={17} aria-hidden="true" /> {t("common.back")}
           </button>
           <h1>{strain.name}</h1>
         </div>
         <button className="btn btn-primary" onClick={handleSave}>
-          {saved ? `\u2713 ${t("common.saved")}` : t("common.save")}
+          {saved ? <><Check size={17} aria-hidden="true" /> {t("common.saved")}</> : t("common.save")}
         </button>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
