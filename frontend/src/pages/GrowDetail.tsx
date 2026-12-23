@@ -104,7 +104,7 @@ function Lightbox({
 }
 
 export default function GrowDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -369,7 +369,7 @@ export default function GrowDetail() {
     setError("");
     setPdfProgress(0);
     try {
-      const result = await growPdf(grow, strain, weeks, harvest, images, t, setPdfProgress);
+      const result = await growPdf(grow, strain, weeks, harvest, images, t, setPdfProgress, i18n.language);
       if (!result) {
         setError(t("grows.pdf_too_large"));
         return;

@@ -1,142 +1,16 @@
 import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
-import { loadImageDataUrl } from "../utils/loadImageDataUrl";
+import { strainPdf } from "../utils/strainPdf";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import jsPDF from "jspdf";
+import type { Strain } from "../types";
 import { getStrain, getStrainImageUrl } from "../api/strains";
 
-const PDF_GREEN: [number, number, number] = [46, 125, 50];
-const PDF_DARK: [number, number, number] = [40, 44, 42];
-const PDF_GRAY: [number, number, number] = [125, 130, 127];
-const PDF_LIGHT: [number, number, number] = [240, 244, 241];
-
-async function exportStrainPDF(
-  strain: any,
-  imageUrl: string | null,
-  t: (key: string) => string,
-) {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210;
-  const H = 297;
-  const M = 18;
-  let y = 46;
-
-  doc.setFillColor(...PDF_GREEN);
-  doc.rect(0, 0, W, 36, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.text(strain.name, M, 17);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  const subtitle = [strain.flowering_type, strain.breeder, strain.genetics].filter(Boolean).join("   •   ");
-  doc.text(subtitle || "Homegrow DB", M, 26);
-  doc.setFontSize(9);
-  doc.text(new Date().toLocaleDateString(), W - M, 17, { align: "right" });
-
-  const rightW = 70;
-  const leftW = W - M * 2 - rightW - 10;
-  let leftY = y;
-
-  const chip = (label: string, value: string, x: number, yy: number, w: number) => {
-    doc.setFillColor(...PDF_LIGHT);
-    doc.roundedRect(x, yy, w, 12, 2, 2, "F");
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...PDF_GRAY);
-    doc.text(label, x + 4, yy + 5);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(...PDF_DARK);
-    doc.text(value, x + 4, yy + 10);
-  };
-
-  const chipW = (leftW - 6) / 2;
-  chip(t("strains.thc"), strain.thc_content != null ? `${strain.thc_content}%` : "–", M, leftY, chipW);
-  chip(t("strains.cbd"), strain.cbd_content != null ? `${strain.cbd_content}%` : "–", M + chipW + 6, leftY, chipW);
-  leftY += 16;
-  chip(t("strains.flowering_weeks"), strain.flowering_weeks != null ? `${strain.flowering_weeks}` : "–", M, leftY, chipW);
-  chip(t("strains.seeds"), `${strain.seed_count}`, M + chipW + 6, leftY, chipW);
-  leftY += 16;
-  chip(t("strains.grows"), `${strain.grow_count}`, M, leftY, chipW);
-  leftY += 12;
-
-  let imageBottom = y;
-  if (imageUrl) {
-    const dataUrl = await loadImageDataUrl(imageUrl);
-    if (dataUrl) {
-      const dims = new Image();
-      dims.src = dataUrl;
-      await new Promise((r) => { dims.onload = r; dims.onerror = r; });
-      const aspect = dims.naturalHeight > 0 ? dims.naturalHeight / dims.naturalWidth : 1.4;
-      const imgH = Math.min(rightW * aspect, 110);
-      const imgW = imgH / aspect;
-      const ix = W - M - imgW;
-      doc.addImage(dataUrl, "JPEG", ix, y, imgW, imgH);
-      doc.setDrawColor(220, 224, 221);
-      doc.setLineWidth(0.3);
-      doc.roundedRect(ix, y, imgW, imgH, 1.5, 1.5, "S");
-      imageBottom = y + imgH;
-    }
-  }
-
-  y = Math.max(leftY, imageBottom) + 4;
-
-  const section = (title: string, text: string | null | undefined) => {
-    if (!text) return;
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(...PDF_GREEN);
-    doc.text(title.toUpperCase(), M, y);
-    y += 3;
-    doc.setDrawColor(...PDF_LIGHT);
-    doc.setLineWidth(0.5);
-    doc.line(M, y, W - M, y);
-    y += 5;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(...PDF_DARK);
-    const lines = doc.splitTextToSize(text, W - M * 2);
-    for (const line of lines as string[]) {
-      if (y > H - 22) {
-        doc.addPage();
-        y = 22;
-      }
-      doc.text(line, M, y);
-      y += 4.8;
-    }
-    y += 7;
-  };
-
-  section(t("strains.genetic_origin"), strain.genetic_origin);
-  section(t("strains.aroma"), strain.aroma);
-  section(t("strains.effects"), strain.effects);
-  section(t("strains.description"), strain.description);
-
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) {
-    doc.setPage(p);
-    doc.setDrawColor(...PDF_LIGHT);
-    doc.setLineWidth(0.4);
-    doc.line(M, H - 14, W - M, H - 14);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(...PDF_GRAY);
-    doc.text("Homegrow DB", M, H - 9);
-    doc.text(`${strain.name}  •  ${new Date().toLocaleDateString()}`, W / 2, H - 9, { align: "center" });
-    doc.text(`${p} / ${pages}`, W - M, H - 9, { align: "right" });
-  }
-
-  const slug = strain.name.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase();
-  doc.save(`strain-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`);
-}
-
 export default function StrainView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [strain, setStrain] = useState<any>(null);
+  const [strain, setStrain] = useState<Strain | null>(null);
   const [error, setError] = useState("");
   const [thumbUrl, setThumbUrl] = useState<string | null>(null);
   const [fullUrl, setFullUrl] = useState<string | null>(null);
@@ -170,7 +44,9 @@ export default function StrainView() {
     if (!strain) return;
     setExporting(true);
     try {
-      await exportStrainPDF(strain, imageError ? null : fullUrl, t);
+      const doc = await strainPdf(strain, imageError ? null : fullUrl, t, i18n.language);
+      const slug = strain.name.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase();
+      doc.save(`strain-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`);
     } finally {
       setExporting(false);
     }

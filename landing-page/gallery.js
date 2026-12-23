@@ -1,7 +1,7 @@
 const screenLink = document.querySelector(".screen");
 const screenshot = screenLink.querySelector("img");
 const buttons = document.querySelectorAll(".switch button");
-const previews = document.querySelectorAll(".cards a");
+const previews = document.querySelectorAll(".cards a[href$='.webp']");
 const descriptions = { dashboard: screenshot.alt };
 for (const link of previews) {
   const page = link.getAttribute("href").split("/").pop().split(".")[0];

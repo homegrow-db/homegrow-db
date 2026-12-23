@@ -1,39 +1,14 @@
 import { ArrowDown, ArrowUp, FileDown, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { seedPdf } from "../utils/seedPdf";
 import { getSeeds, createSeed, updateSeed, deleteSeed } from "../api/seeds";
 import { getStrains } from "../api/strains";
 import type { Seed, Strain } from "../types";
 import ConfirmModal from "../components/ConfirmModal";
 
-function exportPDF(seeds: Seed[], strainMap: Map<string, string>, t: (key: string) => string) {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  doc.setFontSize(16);
-  doc.text(t("seeds.title"), 14, 20);
-  doc.setFontSize(10);
-  doc.text(new Date().toLocaleDateString(), 14, 28);
-
-  autoTable(doc, {
-    startY: 34,
-    head: [[t("seeds.strain"), t("seeds.quantity"), t("seeds.source"), t("seeds.purchase_date")]],
-    body: seeds.map((s) => [
-      strainMap.get(s.strain_id) ?? s.strain_id,
-      String(s.quantity),
-      s.source ?? "-",
-      s.purchase_date ?? "-",
-    ]),
-    styles: { fontSize: 9 },
-    headStyles: { fillColor: [76, 175, 80] },
-    alternateRowStyles: { fillColor: [245, 245, 248] },
-  });
-
-  doc.save(`seeds-${new Date().toISOString().slice(0, 10)}.pdf`);
-}
-
 export default function Seeds() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [seeds, setSeeds] = useState<Seed[]>([]);
   const [strains, setStrains] = useState<Strain[]>([]);
   const [total, setTotal] = useState(0);
@@ -132,7 +107,7 @@ export default function Seeds() {
     <div>
       <div className="page-header">
         <h1>{t("seeds.title")} ({total})</h1>
-        <button className="btn btn-secondary" onClick={() => exportPDF(seeds, strainMap, t)}>
+        <button className="btn btn-secondary" onClick={() => seedPdf(seeds, strainMap, t, i18n.language).save(`seeds-${new Date().toISOString().slice(0, 10)}.pdf`)}>
           <FileDown size={17} aria-hidden="true" /> {t("seeds.pdf_export")}
         </button>
       </div>
