@@ -150,6 +150,7 @@ class Grow(Base):
     name: Mapped[str]
     start_date: Mapped[date] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
+    has_started: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[GrowStatus] = mapped_column(
         Enum(GrowStatus, name="grow_status"), default=GrowStatus.planned
     )
@@ -185,6 +186,7 @@ class GrowWeek(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     grow_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("grows.id"), nullable=False)
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id"), nullable=False)
+    entry_date: Mapped[date | None] = mapped_column(Date)
     week_number: Mapped[int] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
     fertilizer: Mapped[str | None]

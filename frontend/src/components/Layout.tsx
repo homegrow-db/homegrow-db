@@ -62,6 +62,7 @@ export default function Layout() {
   };
 
   const isActive = (path: string) => {
+    if (location.pathname === "/wizard") return path === "/grows";
     if (path === "/") return location.pathname === "/";
     return location.pathname.startsWith(path);
   };

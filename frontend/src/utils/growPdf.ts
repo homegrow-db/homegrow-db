@@ -53,7 +53,7 @@ export async function growPdf(
       startY: nextSection(),
       head: [heading(t("grows.journal"), 7), [t("grows.week"), t("grows.notes"), t("grows.fertilizer"), t("grows.watering"), t("grows.light_intensity"), t("grows.light_cycle"), t("grows.temperature")]],
       body: weeks.map((w) => [
-        `${w.week_number}.`,
+        w.entry_date ? `${w.week_number}.\n${pdfDate(w.entry_date, locale)}` : `${w.week_number}.`,
         w.notes ?? "-",
         w.fertilizer ?? "-",
         w.watering ?? "-",
@@ -64,8 +64,8 @@ export async function growPdf(
       styles: { ...tableStyle.styles, fontSize: 8.5, cellPadding: 2 },
       headStyles: { ...tableStyle.headStyles, fontSize: 8 },
       columnStyles: {
-        0: { cellWidth: 15, halign: "center", fontStyle: "bold", textColor: ink },
-        1: { cellWidth: 44 },
+        0: { cellWidth: 27, halign: "center", fontStyle: "bold", textColor: ink },
+        1: { cellWidth: 32 },
         2: { cellWidth: 24 },
         3: { cellWidth: 25 },
         4: { cellWidth: 26 },
@@ -87,13 +87,14 @@ export async function growPdf(
     });
   }
 
-  const weekNumbers = new Map(weeks.map(w => [w.id, w.week_number]));
+  const entries = new Map(weeks.map(w => [w.id, w]));
   const photos = images.map(image => ({
     image,
-    week: image.grow_week_id ? weekNumbers.get(image.grow_week_id) : undefined,
+    entry: image.grow_week_id ? entries.get(image.grow_week_id) : undefined,
   })).sort((a, b) =>
     Number(Boolean(a.image.grow_harvest_id)) - Number(Boolean(b.image.grow_harvest_id)) ||
-    (a.week ?? 0) - (b.week ?? 0) ||
+    (a.entry?.week_number ?? 0) - (b.entry?.week_number ?? 0) ||
+    (a.entry?.entry_date ?? "").localeCompare(b.entry?.entry_date ?? "") ||
     a.image.created_at.localeCompare(b.image.created_at)
   );
 
@@ -117,15 +118,15 @@ export async function growPdf(
   let missing = 0;
 
   // Decode one photo at a time to keep large camera originals out of memory.
-  for (const [index, { image, week }] of photos.entries()) {
+  for (const [index, { image, entry }] of photos.entries()) {
     const slot = index % PER_PAGE;
     if (slot === 0) doc.addPage();
     const x = 14 + (slot % 2) * 94;
     const y = margin.top + Math.floor(slot / 2) * 120;
     const label = image.grow_harvest_id ? t("grows.harvest")
-      : week != null ? t("grows.week_number", { number: week }) : t("grows.gallery");
+      : entry ? t("grows.week_number", { number: entry.week_number }) : t("grows.gallery");
     doc.setFont("helvetica", "bold").setFontSize(10).setTextColor(ink).text(label, x, y + 4);
-    doc.setFont("helvetica", "normal").setFontSize(9).text(pdfDate(image.created_at, locale), x + 88, y + 4, { align: "right" });
+    doc.setFont("helvetica", "normal").setFontSize(9).text(pdfDate(entry?.entry_date ?? image.created_at, locale), x + 88, y + 4, { align: "right" });
     doc.setFillColor("#f2f6f3").rect(x, y + 8, 88, 104, "F");
 
     const thumb = getGrowImageUrl(image.id, "thumb");

@@ -1,5 +1,6 @@
 import os
 import uuid
+from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
@@ -28,6 +29,8 @@ from app.crud import (
     get_grow_weeks,
     get_grows,
     get_strain,
+    get_seed,
+    start_inventory,
     update_grow,
     update_grow_event,
     update_grow_harvest,
@@ -35,7 +38,7 @@ from app.crud import (
 )
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import User
+from app.models import GrowStatus, User
 from app.schemas import (
     GrowCreate,
     GrowEventCreate,
@@ -57,6 +60,12 @@ router = APIRouter(prefix="/grows", tags=["Grows"])
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"}
 MAX_IMAGE_SIZE = 20 * 1024 * 1024
+
+
+def journal_week(start: date, entry: date) -> int:
+    if entry < start:
+        raise HTTPException(422, "entry_before_grow_start")
+    return (entry - start).days // 7 + 1
 
 
 @router.get("", response_model=PaginatedResponse[GrowResponse])
@@ -83,7 +92,29 @@ async def create_new_grow(
     strain = await get_strain(db, strain_id=payload.strain_id, user_id=current_user.id)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
-    return await create_grow(db, user_id=current_user.id, **payload.model_dump())
+    if payload.seed_id is not None:
+        seed = await get_seed(db, seed_id=payload.seed_id, user_id=current_user.id)
+        if not seed or seed.strain_id != strain.id:
+            raise HTTPException(422, "Seed does not belong to this strain")
+    if payload.status == GrowStatus.ongoing:
+        await handle_start(db, current_user.id, strain.id, payload.deduct_seed, seed_id=payload.seed_id)
+    elif payload.deduct_seed is not None:
+        raise HTTPException(422, "Only specify deduct_seed when starting a grow")
+    return await create_grow(
+        db, user_id=current_user.id, has_started=payload.status == GrowStatus.ongoing,
+        **payload.model_dump(exclude={"deduct_seed"}),
+    )
+
+
+async def handle_start(
+    db: AsyncSession, user_id: uuid.UUID, strain_id: uuid.UUID, deduct: bool | None,
+    grow_id: uuid.UUID | None = None, seed_id: uuid.UUID | None = None,
+):
+    if deduct is None:
+        raise HTTPException(422, "Choose deduct_seed true or false on first start")
+    if not await start_inventory(db, user_id, strain_id, deduct, grow_id, seed_id):
+        await db.rollback()
+        raise HTTPException(409, "grow_start_conflict")
 
 
 @router.get("/{grow_id}", response_model=GrowResponse)
@@ -108,7 +139,18 @@ async def update_grow_by_id(
     grow = await get_grow(db, grow_id=grow_id, user_id=current_user.id)
     if not grow:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Grow not found")
-    return await update_grow(db, grow, **payload.model_dump())
+    if payload.start_date and payload.start_date != grow.start_date:
+        weeks = await get_grow_weeks(db, grow.id, current_user.id)
+        dated = [week for week in weeks if week.entry_date is not None]
+        if any(week.entry_date < payload.start_date for week in dated):
+            raise HTTPException(422, "start_after_journal_entry")
+        for week in dated:
+            week.week_number = journal_week(payload.start_date, week.entry_date)
+    if payload.status == GrowStatus.ongoing and not grow.has_started:
+        await handle_start(db, current_user.id, grow.strain_id, payload.deduct_seed, grow.id, grow.seed_id)
+    elif payload.deduct_seed is not None:
+        raise HTTPException(409, "grow_start_conflict")
+    return await update_grow(db, grow, **payload.model_dump(exclude={"deduct_seed"}))
 
 
 @router.delete("/{grow_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -209,7 +251,10 @@ async def create_new_grow_week(
     grow = await get_grow(db, grow_id=grow_id, user_id=current_user.id)
     if not grow:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Grow not found")
-    return await create_grow_week(db, user_id=current_user.id, grow_id=grow_id, **payload.model_dump())
+    return await create_grow_week(
+        db, user_id=current_user.id, grow_id=grow_id,
+        week_number=journal_week(grow.start_date, payload.entry_date), **payload.model_dump(),
+    )
 
 
 @router.patch("/{grow_id}/weeks/{week_id}", response_model=GrowWeekResponse)
@@ -223,7 +268,13 @@ async def update_grow_week_by_id(
     week = await get_grow_week(db, week_id=week_id, user_id=current_user.id)
     if not week or week.grow_id != grow_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Week not found")
-    return await update_grow_week(db, week, **payload.model_dump())
+    changes = payload.model_dump(exclude_unset=True)
+    if payload.entry_date is not None:
+        grow = await get_grow(db, grow_id=grow_id, user_id=current_user.id)
+        if not grow:
+            raise HTTPException(404, "Grow not found")
+        changes["week_number"] = journal_week(grow.start_date, payload.entry_date)
+    return await update_grow_week(db, week, **changes)
 
 
 @router.delete("/{grow_id}/weeks/{week_id}", status_code=status.HTTP_204_NO_CONTENT)

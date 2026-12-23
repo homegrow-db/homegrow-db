@@ -1,3 +1,5 @@
+import JournalDate from "../components/JournalDate";
+import { displayDate, localToday } from "../utils/journalDate";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, FileDown, Pencil, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -21,10 +23,11 @@ import {
 import { getStrain } from "../api/strains";
 import type { Grow, GrowWeek, GrowHarvest, GrowImage, Strain } from "../types";
 import { growPdf } from "../utils/growPdf";
+import SeedDecision from "../components/SeedDecision";
 import ConfirmModal from "../components/ConfirmModal";
 
 type WeekForm = {
-  week_number: string;
+  entry_date: string;
   notes: string;
   fertilizer: string;
   watering: string;
@@ -34,7 +37,7 @@ type WeekForm = {
 };
 
 const emptyWeekForm: WeekForm = {
-  week_number: "",
+  entry_date: "",
   notes: "",
   fertilizer: "",
   watering: "",
@@ -176,11 +179,16 @@ export default function GrowDetail() {
 
   useEffect(() => { load(); }, [load]);
 
+  const [deduct, setDeduct] = useState<boolean>();
+  const [savingGrow, setSavingGrow] = useState(false);
+  const firstStart = grow && !grow.has_started && growForm.status === "ongoing";
   const handleSaveGrow = async () => {
-    if (!id || !grow) return;
+    if (!id || !grow || savingGrow || (firstStart && deduct === undefined)) return;
+    setSavingGrow(true);
     setError(""); setSaved(false);
     try {
       const updated = await updateGrow(id, {
+        deduct_seed: firstStart ? deduct : undefined,
         name: growForm.name,
         status: growForm.status as Grow["status"],
         start_date: growForm.start_date,
@@ -191,10 +199,16 @@ export default function GrowDetail() {
         notes: growForm.notes || null,
       });
       setGrow(updated);
+      if (updated.start_date !== grow.start_date) setWeeks(await getGrowWeeks(id));
+      setDeduct(undefined);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      const message = e instanceof Error ? e.message : t("common.error");
+      setError(message === "grow_start_conflict" ? t("wizard.conflict")
+        : message === "start_after_journal_entry" ? t("grows.start_after_entry") : message);
+    } finally {
+      setSavingGrow(false);
     }
   };
 
@@ -204,7 +218,7 @@ export default function GrowDetail() {
     setError("");
     try {
       const week = await createGrowWeek(id, {
-        week_number: parseInt(newWeekForm.week_number),
+        entry_date: newWeekForm.entry_date,
         notes: newWeekForm.notes || null,
         fertilizer: newWeekForm.fertilizer || null,
         watering: newWeekForm.watering || null,
@@ -229,7 +243,7 @@ export default function GrowDetail() {
   const startEditWeek = (week: GrowWeek) => {
     setEditingWeekId(week.id);
     setWeekForm({
-      week_number: week.week_number.toString(),
+      entry_date: week.entry_date ?? "",
       notes: week.notes ?? "",
       fertilizer: week.fertilizer ?? "",
       watering: week.watering ?? "",
@@ -249,7 +263,7 @@ export default function GrowDetail() {
     setError("");
     try {
       await updateGrowWeek(id, editingWeekId, {
-        week_number: parseInt(weekForm.week_number),
+        entry_date: weekForm.entry_date || undefined,
         notes: weekForm.notes || null,
         fertilizer: weekForm.fertilizer || null,
         watering: weekForm.watering || null,
@@ -418,7 +432,7 @@ export default function GrowDetail() {
             <FileDown size={17} aria-hidden="true" />
             {pdfProgress === null ? t("grows.pdf_export") : `PDF · ${pdfProgress}/${images.length}`}
           </button>
-          <button className="btn btn-primary" onClick={handleSaveGrow}>
+          <button className="btn btn-primary" onClick={handleSaveGrow} disabled={savingGrow || !!(firstStart && deduct === undefined)}>
             {saved ? <><Check size={17} aria-hidden="true" /> {t("common.saved")}</> : t("common.save")}
           </button>
         </div>
@@ -434,13 +448,16 @@ export default function GrowDetail() {
           </div>
           <div className="form-row">
             <label className="label">{t("grows.status")}</label>
-            <select className="select" value={growForm.status} onChange={(e) => setGrowForm({ ...growForm, status: e.target.value })}>
+            <select className="select" value={growForm.status} onChange={(e) => { setDeduct(undefined); setGrowForm({ ...growForm, status: e.target.value }); }}>
               <option value="planned">{t("grows.status_planned")}</option>
               <option value="ongoing">{t("grows.status_ongoing")}</option>
               <option value="completed">{t("grows.status_completed")}</option>
               <option value="failed">{t("grows.status_failed")}</option>
             </select>
           </div>
+          {firstStart && <div style={{ gridColumn: "1 / -1" }}>
+            <SeedDecision stock={strain?.seed_count ?? 0} value={deduct} onChange={setDeduct} />
+          </div>}
           <div className="form-row">
             <label className="label">{t("grows.start_date")}</label>
             <input className="input" type="date" value={growForm.start_date} onChange={(e) => setGrowForm({ ...growForm, start_date: e.target.value })} />
@@ -492,7 +509,14 @@ export default function GrowDetail() {
       <div className="form-card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <h2 style={{ margin: 0 }}>{t("grows.journal")}</h2>
-          <button className="btn btn-secondary btn-sm" onClick={() => setShowAddWeek(!showAddWeek)}>
+          <button className="btn btn-secondary btn-sm" onClick={() => {
+            if (!showAddWeek) {
+              const today = localToday();
+              setNewWeekForm({ ...emptyWeekForm, entry_date: today < grow.start_date ? grow.start_date : today });
+            }
+            setNewWeekFiles([]);
+            setShowAddWeek(!showAddWeek);
+          }}>
             {showAddWeek ? t("common.cancel") : `+ ${t("grows.add_week")}`}
           </button>
         </div>
@@ -500,11 +524,8 @@ export default function GrowDetail() {
         {showAddWeek && (
           <form onSubmit={handleAddWeek} style={{ marginBottom: 20, padding: 16, background: "var(--neutral-50)", borderRadius: "var(--radius-sm)" }}>
             <div className="detail-grid">
-              <div className="form-row">
-                <label className="label">{t("grows.week")} #</label>
-                <input className="input" type="number" min="1" required value={newWeekForm.week_number}
-                  onChange={(e) => setNewWeekForm({ ...newWeekForm, week_number: e.target.value })} />
-              </div>
+              <JournalDate start={grow.start_date} value={newWeekForm.entry_date}
+                  onChange={entry_date => setNewWeekForm({ ...newWeekForm, entry_date })} />
               <div className="form-row">
                 <label className="label">{t("grows.fertilizer")}</label>
                   <input className="input" value={newWeekForm.fertilizer}
@@ -558,13 +579,10 @@ export default function GrowDetail() {
             padding: 16, marginBottom: 12,
           }}>
             {editingWeekId === week.id ? (
-              <div>
+              <form onSubmit={event => { event.preventDefault(); void saveEditWeek(); }}>
                 <div className="detail-grid">
-                  <div className="form-row">
-                    <label className="label">{t("grows.week")} #</label>
-                    <input className="input" type="number" min="1" value={weekForm.week_number}
-                      onChange={(e) => setWeekForm({ ...weekForm, week_number: e.target.value })} />
-                  </div>
+                  <JournalDate start={grow.start_date} value={weekForm.entry_date} legacyWeek={week.entry_date ? undefined : week.week_number}
+                  onChange={entry_date => setWeekForm({ ...weekForm, entry_date })} />
                   <div className="form-row">
                     <label className="label">{t("grows.fertilizer")}</label>
                     <input className="input" value={weekForm.fertilizer}
@@ -597,14 +615,16 @@ export default function GrowDetail() {
                     onChange={(e) => setWeekForm({ ...weekForm, notes: e.target.value })} rows={2} />
                 </div>
                 <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-                  <button className="btn btn-primary btn-sm" onClick={saveEditWeek}>{t("common.save")}</button>
-                  <button className="btn btn-secondary btn-sm" onClick={cancelEditWeek}>{t("common.cancel")}</button>
+                  <button className="btn btn-primary btn-sm" type="submit">{t("common.save")}</button>
+                  <button className="btn btn-secondary btn-sm" type="button" onClick={cancelEditWeek}>{t("common.cancel")}</button>
                 </div>
-              </div>
+              </form>
             ) : (
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-                  <h3 style={{ margin: 0, fontSize: "1rem" }}>{t("grows.week")} {week.week_number}</h3>
+                  <h3 style={{ margin: 0, fontSize: "1rem" }}>{t("grows.week_number", { number: week.week_number })}
+                    {week.entry_date && <time dateTime={week.entry_date}> · {displayDate(week.entry_date, i18n.language)}</time>}
+                  </h3>
                   <div style={{ display: "flex", gap: 4 }}>
                     <button className="btn-icon" onClick={() => startEditWeek(week)} title={t("common.edit")}><Pencil size={16} aria-hidden="true" /></button>
                     <button className="btn-icon btn-icon-danger" onClick={() => setDeleteTarget({ type: "week", id: week.id })} title={t("common.delete")}><Trash2 size={17} aria-hidden="true" /></button>

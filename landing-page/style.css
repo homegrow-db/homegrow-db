@@ -101,3 +101,18 @@ body:has(dialog[open]) { overflow: hidden }
   pre { font-size: 12px; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere }
   footer .brand { width: 100% }
 }
+
+.wizard { padding-block: clamp(52px, 6vw, 92px) }
+.wizard ol {
+  margin: 36px 0 24px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 30px;
+  list-style: none;
+  counter-reset: step;
+}
+.wizard li { border-top: 1px solid #bbd0be; padding-top: 18px; counter-increment: step }
+.wizard li::before { content: counter(step, decimal-leading-zero); font: italic 30px Georgia, serif; color: var(--green) }
+.wizard h3 { margin-top: 8px }
+.wizard li p { margin: 0 }

@@ -11,11 +11,11 @@ export function getGrow(id: string) {
   return api.get<Grow>(`/grows/${id}`);
 }
 
-export function createGrow(data: Partial<Grow>) {
+export function createGrow(data: Partial<Grow> & { deduct_seed?: boolean }) {
   return api.post<Grow>("/grows", data);
 }
 
-export function updateGrow(id: string, data: Partial<Grow>) {
+export function updateGrow(id: string, data: Partial<Grow> & { deduct_seed?: boolean }) {
   return api.patch<Grow>(`/grows/${id}`, data);
 }
 

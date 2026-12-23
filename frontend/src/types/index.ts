@@ -72,6 +72,7 @@ export interface Grow {
   name: string;
   start_date: string;
   end_date: string | null;
+  has_started: boolean;
   status: GrowStatus;
   medium: string | null;
   lighting: string | null;
@@ -113,6 +114,7 @@ export interface GrowWeek {
   id: string;
   grow_id: string;
   week_number: number;
+  entry_date: string | null;
   notes: string | null;
   fertilizer: string | null;
   watering: string | null;

@@ -87,6 +87,7 @@ export default function Dashboard() {
     <div>
       <div className="page-header">
         <h1>{t("dashboard.title")}</h1>
+        <Link className="btn btn-primary" to="/wizard"><Sprout size={18} /> {t("wizard.title")}</Link>
       </div>
 
       <div className="search-wrapper" ref={searchRef}>

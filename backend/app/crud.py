@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sqlalchemy import cast, or_, String
@@ -257,6 +257,37 @@ async def delete_seed(db: AsyncSession, seed: Seed) -> None:
     await db.flush()
 
 
+async def start_inventory(
+    db: AsyncSession, user_id: uuid.UUID, strain_id: uuid.UUID, deduct: bool,
+    grow_id: uuid.UUID | None = None, seed_id: uuid.UUID | None = None,
+) -> bool:
+    # Claim the first start before touching stock. The caller rolls back both
+    # updates if the selected batch is no longer available.
+    if grow_id is not None:
+        claimed = await db.execute(
+            update(Grow).where(
+                Grow.id == grow_id, Grow.user_id == user_id, Grow.has_started.is_(False)
+            ).values(has_started=True).returning(Grow.id)
+        )
+        if claimed.scalar_one_or_none() is None:
+            return False
+
+    batch = select(Seed.id).where(
+        Seed.user_id == user_id, Seed.strain_id == strain_id, Seed.quantity > 0
+    )
+    if seed_id is not None:
+        batch = batch.where(Seed.id == seed_id)
+    batch = batch.order_by(Seed.created_at, Seed.id).limit(1)
+    if not deduct:
+        return await db.scalar(batch) is not None
+    changed = await db.execute(
+        update(Seed).where(Seed.id == batch.scalar_subquery(), Seed.quantity > 0)
+        .values(quantity=Seed.quantity - 1).returning(Seed.id)
+        .execution_options(synchronize_session=False)
+    )
+    return changed.scalar_one_or_none() is not None
+
+
 async def create_grow(
     db: AsyncSession, user_id: uuid.UUID, **kwargs
 ) -> Grow:
@@ -487,7 +518,7 @@ async def get_grow_weeks(db: AsyncSession, grow_id: uuid.UUID, user_id: uuid.UUI
     result = await db.execute(
         select(GrowWeek)
         .where(GrowWeek.grow_id == grow_id, GrowWeek.user_id == user_id)
-        .order_by(GrowWeek.week_number)
+        .order_by(GrowWeek.week_number, GrowWeek.entry_date, GrowWeek.created_at, GrowWeek.id)
     )
     return list(result.scalars().all())
 

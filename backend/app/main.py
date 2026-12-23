@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.grow_migration import add_grow_start_flag, add_week_entry_date
 from app.database import Base, engine
 from app.routers import auth, backup, grows, search, seeds, strains
 
@@ -34,6 +35,8 @@ app.include_router(search.router)
 async def on_startup():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(add_grow_start_flag)
+        await conn.run_sync(add_week_entry_date)
         # Docker installations also start directly without running Alembic.
         columns = await conn.run_sync(lambda db: inspect(db).get_columns("strains"))
         if not any(column["name"] == "flowering_type" for column in columns):

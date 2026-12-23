@@ -124,6 +124,10 @@ export default function Grows() {
         </div>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
+      <div className="wizard-banner">
+        <div><h2>{t("wizard.title")}</h2><p>{t("wizard.hint")}</p></div>
+        <Link className="btn btn-primary" to="/wizard">{t("wizard.open")}</Link>
+      </div>
       <div className="form-card">
         <form className="inline-form" onSubmit={handleCreate}>
           <select
@@ -155,7 +159,7 @@ export default function Grows() {
             style={{ width: 160 }}
           />
           <button type="submit" className="btn btn-primary">
-            <Plus size={17} aria-hidden="true" /> {t("grows.create")}
+            <Plus size={17} aria-hidden="true" /> {t("wizard.plan")}
           </button>
         </form>
       </div>

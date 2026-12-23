@@ -9,6 +9,7 @@ import Strains from "./pages/Strains";
 import StrainDetail from "./pages/StrainDetail";
 import StrainView from "./pages/StrainView";
 import Seeds from "./pages/Seeds";
+import GrowWizard from "./pages/GrowWizard";
 import Grows from "./pages/Grows";
 import GrowDetail from "./pages/GrowDetail";
 import Profile from "./pages/Profile";
@@ -41,6 +42,7 @@ function AppRoutes() {
         <Route path="strains/:id/edit" element={<StrainDetail />} />
         <Route path="seeds" element={<Seeds />} />
         <Route path="grows" element={<Grows />} />
+        <Route path="wizard" element={<GrowWizard />} />
         <Route path="grows/:id" element={<GrowDetail />} />
         <Route path="profile" element={<Profile />} />
       </Route>

@@ -18,7 +18,8 @@ export default function Seeds() {
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editSource, setEditSource] = useState("");
-  const [editQuantity, setEditQuantity] = useState(1);
+  const [editQuantity, setEditQuantity] = useState("1");
+  const validQuantity = /^\d+$/.test(editQuantity) && Number.isSafeInteger(Number(editQuantity));
   const [sortBy, setSortBy] = useState("");
   const [sortOrder, setSortOrder] = useState("desc");
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -65,13 +66,13 @@ export default function Seeds() {
   const handleEdit = (s: Seed) => {
     setEditId(s.id);
     setEditSource(s.source ?? "");
-    setEditQuantity(s.quantity);
+    setEditQuantity(String(s.quantity));
   };
 
   const handleSaveEdit = async () => {
-    if (!editId) return;
+    if (!editId || !validQuantity) return;
     try {
-      await updateSeed(editId, { source: editSource || null, quantity: editQuantity });
+      await updateSeed(editId, { source: editSource || null, quantity: Number(editQuantity) });
       setEditId(null);
       await refresh();
     } catch (e: unknown) {
@@ -192,8 +193,8 @@ export default function Seeds() {
                       className="input"
                       type="number"
                       value={editQuantity}
-                      onChange={(e) => setEditQuantity(parseInt(e.target.value) || 1)}
-                      min={1}
+                      onChange={(e) => setEditQuantity(e.target.value)}
+                      min={0}
                       style={{ padding: "4px 8px", fontSize: "0.85rem", width: 70 }}
                     />
                   ) : (
@@ -211,7 +212,7 @@ export default function Seeds() {
                         autoFocus
                         onKeyDown={(e) => { if (e.key === "Enter") handleSaveEdit(); if (e.key === "Escape") setEditId(null); }}
                       />
-                      <button className="btn btn-primary btn-sm" onClick={handleSaveEdit} style={{ padding: "4px 10px" }}>{t("common.save")}</button>
+                      <button className="btn btn-primary btn-sm" disabled={!validQuantity} onClick={handleSaveEdit} style={{ padding: "4px 10px" }}>{t("common.save")}</button>
                       <button className="btn btn-secondary btn-sm" onClick={() => setEditId(null)} style={{ padding: "4px 10px" }}>{t("common.cancel")}</button>
                     </div>
                   ) : (

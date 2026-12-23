@@ -4,6 +4,12 @@ Cannabis Grow & Seed Tracker – Document your strains, seeds, and grows with im
 
 See -> https://homegrow-db.netlify.app
 
+## Start a grow
+
+Open **Grow wizard** on the dashboard or under **Grows**. Select or add a strain, check its seed inventory and choose how to account for the first seed when you start.
+
+[Grow wizard guide (English)](docs/grow-wizard.md) · [Anleitung zum Grow-Assistenten (Deutsch)](docs/grow-wizard.de.md)
+
 ## Features
 
 - **Strain Management** – Name, breeder, genetics, effects, aroma, THC/CBD, flowering time

@@ -229,6 +229,8 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
         for item in rows:
             new_id = _new_id(key, item.get("id"))
             coerced = _coerce(model, {**item, "user_id": user.id, "id": new_id})
+            if model is Grow and coerced["has_started"] is None:
+                coerced["has_started"] = item.get("status", "planned") != "planned"
             if model is GrowImage:
                 basename = os.path.basename(coerced.get("file_path") or "")
                 if basename:

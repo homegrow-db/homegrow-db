@@ -143,7 +143,7 @@ class SeedCreate(BaseModel):
 
 
 class SeedUpdate(BaseModel):
-    quantity: int | None = Field(default=None, ge=1)
+    quantity: int | None = Field(default=None, ge=0)
     purchase_date: date | None = None
     source: str | None = Field(default=None, max_length=128)
     notes: str | None = None
@@ -164,6 +164,7 @@ class SeedResponse(BaseModel):
 
 
 class GrowCreate(BaseModel):
+    deduct_seed: bool | None = None
     strain_id: uuid.UUID
     seed_id: uuid.UUID | None = None
     name: str = Field(max_length=128)
@@ -177,6 +178,7 @@ class GrowCreate(BaseModel):
 
 
 class GrowUpdate(BaseModel):
+    deduct_seed: bool | None = None
     name: str | None = Field(default=None, max_length=128)
     start_date: date | None = None
     end_date: date | None = None
@@ -188,6 +190,7 @@ class GrowUpdate(BaseModel):
 
 
 class GrowResponse(BaseModel):
+    has_started: bool
     id: uuid.UUID
     user_id: uuid.UUID
     strain_id: uuid.UUID
@@ -231,7 +234,7 @@ class GrowEventResponse(BaseModel):
 
 
 class GrowWeekCreate(BaseModel):
-    week_number: int = Field(ge=1)
+    entry_date: date
     notes: str | None = None
     fertilizer: str | None = None
     watering: str | None = None
@@ -241,7 +244,7 @@ class GrowWeekCreate(BaseModel):
 
 
 class GrowWeekUpdate(BaseModel):
-    week_number: int | None = Field(default=None, ge=1)
+    entry_date: date | None = None
     notes: str | None = None
     fertilizer: str | None = None
     watering: str | None = None
@@ -254,6 +257,7 @@ class GrowWeekResponse(BaseModel):
     id: uuid.UUID
     grow_id: uuid.UUID
     week_number: int
+    entry_date: date | None
     notes: str | None
     fertilizer: str | None
     watering: str | None
