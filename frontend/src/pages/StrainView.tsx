@@ -1,3 +1,4 @@
+import { MarkdownText } from "../components/MarkdownEditor";
 import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
 import { strainPdf } from "../utils/strainPdf";
 import { useEffect, useState } from "react";
@@ -114,7 +115,7 @@ export default function StrainView() {
             </div>
             <div className="form-row">
               <label className="label">{t("strains.description")}</label>
-              <div className="input" style={{ background: "var(--neutral-50)", minHeight: 60 }}>{show(strain.description)}</div>
+              <div className="input" style={{ background: "var(--neutral-50)", minHeight: 60 }}>{strain.description ? <MarkdownText value={strain.description} /> : "–"}</div>
             </div>
           </div>
 

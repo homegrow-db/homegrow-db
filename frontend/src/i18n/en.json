@@ -1,4 +1,19 @@
 {
+  "markdown": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "quote": "Quote",
+    "link": "Link",
+    "code": "Code",
+    "preview": "Preview",
+    "edit": "Edit",
+    "text": "Text",
+    "format": "Markdown formatting",
+    "empty": "No text yet."
+  },
   "app": {
     "name": "Homegrow DB",
     "loading": "Loading..."

@@ -1,3 +1,4 @@
+import { MarkdownEditor } from "../components/MarkdownEditor";
 import { ArrowLeft, Check } from "lucide-react";
 import FloweringTypeSelect from "../components/FloweringTypeSelect";
 import type { Strain } from "../types";
@@ -56,7 +57,7 @@ export default function StrainDetail() {
         thc_content: form.thc_content ? parseFloat(form.thc_content) : null,
         cbd_content: form.cbd_content ? parseFloat(form.cbd_content) : null,
         flowering_weeks: form.flowering_weeks ? parseInt(form.flowering_weeks) : null,
-        description: form.description || null,
+        description: form.description,
       });
       setStrain(updated);
       setSaved(true);
@@ -158,8 +159,8 @@ export default function StrainDetail() {
               <div></div>
             </div>
             <div className="form-row">
-              <label className="label">{t("strains.description")}</label>
-              <textarea className="textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={t("strains.description_placeholder")} rows={3} />
+              <MarkdownEditor label={t("strains.description")} value={form.description} placeholder={t("strains.description_placeholder")}
+                onChange={value => setForm({ ...form, description: value })} />
             </div>
           </div>
         </div>

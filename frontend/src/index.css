@@ -1468,3 +1468,36 @@ dialog.modal-overlay::backdrop {
 @media (max-width: 580px) {
   .grow-wizard li { flex-direction: column; font-size: .8rem; text-align: center; }
 }
+
+.markdown-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--neutral-50);
+  border: 1px solid var(--neutral-200);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 4px;
+}
+.markdown-tools .markdown-switch {
+  margin-left: auto;
+  width: auto;
+  padding: 0 8px;
+  gap: 5px;
+  font: inherit;
+  font-size: .82rem;
+}
+.markdown-editor .textarea, .markdown-preview {
+  display: block;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  line-height: 1.5;
+}
+.markdown-preview { padding: 10px 14px; min-height: 8rem; border: 1px solid var(--neutral-200); }
+.markdown-body { line-height: 1.55; overflow-wrap: anywhere; }
+.markdown-body > * + * { margin-top: .6em; }
+.markdown-body :is(p, li) { white-space: pre-line; }
+.markdown-body :is(ul, ol) { padding-left: 1.5em; }
+.markdown-body :is(h1, h2, h3, h4, h5, h6) { font-size: 1.12em; font-weight: 700; }
+.markdown-body blockquote { border-left: 3px solid var(--green-600); padding-left: .8em; }
+.markdown-body pre, .markdown-body code { white-space: pre-wrap; background: var(--neutral-100); border-radius: 4px; padding: .1em .3em; }
+.markdown-body a { text-decoration: underline; }

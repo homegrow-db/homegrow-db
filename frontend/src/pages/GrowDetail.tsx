@@ -1,3 +1,4 @@
+import { MarkdownEditor, MarkdownText } from "../components/MarkdownEditor";
 import JournalDate from "../components/JournalDate";
 import { displayDate, localToday } from "../utils/journalDate";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, FileDown, Pencil, Trash2, X } from "lucide-react";
@@ -196,7 +197,7 @@ export default function GrowDetail() {
         medium: growForm.medium || null,
         lighting: growForm.lighting || null,
         nutrients: growForm.nutrients || null,
-        notes: growForm.notes || null,
+        notes: growForm.notes,
       });
       setGrow(updated);
       if (updated.start_date !== grow.start_date) setWeeks(await getGrowWeeks(id));
@@ -264,7 +265,7 @@ export default function GrowDetail() {
     try {
       await updateGrowWeek(id, editingWeekId, {
         entry_date: weekForm.entry_date || undefined,
-        notes: weekForm.notes || null,
+        notes: weekForm.notes,
         fertilizer: weekForm.fertilizer || null,
         watering: weekForm.watering || null,
         light_intensity: weekForm.light_intensity || null,
@@ -299,7 +300,7 @@ export default function GrowDetail() {
       const h = await createGrowHarvest(id, {
         harvest_date: harvestForm.harvest_date || undefined,
         weight: harvestForm.weight ? parseFloat(harvestForm.weight) : null,
-        notes: harvestForm.notes || undefined,
+        notes: harvestForm.notes,
       });
       for (const file of newHarvestFiles) {
         await uploadGrowHarvestImage(id, file);
@@ -326,7 +327,7 @@ export default function GrowDetail() {
       const h = await updateGrowHarvest(id, {
         harvest_date: harvestForm.harvest_date || undefined,
         weight: harvestForm.weight ? parseFloat(harvestForm.weight) : null,
-        notes: harvestForm.notes || undefined,
+        notes: harvestForm.notes,
       });
       setHarvest(h);
       setShowHarvestForm(false);
@@ -480,8 +481,8 @@ export default function GrowDetail() {
           </div>
         </div>
         <div className="form-row">
-          <label className="label">{t("grows.notes")}</label>
-          <textarea className="textarea" value={growForm.notes} onChange={(e) => setGrowForm({ ...growForm, notes: e.target.value })} rows={3} />
+          <MarkdownEditor label={t("grows.notes")} value={growForm.notes}
+            onChange={value => setGrowForm({ ...growForm, notes: value })} />
         </div>
       </div>
 
@@ -553,9 +554,8 @@ export default function GrowDetail() {
               </div>
             </div>
             <div className="form-row">
-              <label className="label">{t("grows.notes")}</label>
-              <textarea className="textarea" value={newWeekForm.notes}
-                onChange={(e) => setNewWeekForm({ ...newWeekForm, notes: e.target.value })} rows={2} />
+              <MarkdownEditor label={t("grows.notes")} value={newWeekForm.notes}
+                onChange={value => setNewWeekForm({ ...newWeekForm, notes: value })} />
             </div>
             <div className="form-row">
               <label className="label">{t("grows.images")}</label>
@@ -610,9 +610,8 @@ export default function GrowDetail() {
                   </div>
                 </div>
                 <div className="form-row">
-                  <label className="label">{t("grows.notes")}</label>
-                  <textarea className="textarea" value={weekForm.notes}
-                    onChange={(e) => setWeekForm({ ...weekForm, notes: e.target.value })} rows={2} />
+                  <MarkdownEditor label={t("grows.notes")} value={weekForm.notes}
+                    onChange={value => setWeekForm({ ...weekForm, notes: value })} />
                 </div>
                 <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
                   <button className="btn btn-primary btn-sm" type="submit">{t("common.save")}</button>
@@ -637,7 +636,7 @@ export default function GrowDetail() {
                   {week.light_cycle && <div><strong>{t("grows.light_cycle")}:</strong> {week.light_cycle}</div>}
                   {week.temperature && <div><strong>{t("grows.temperature")}:</strong> {week.temperature}</div>}
                 </div>
-                {week.notes && <p style={{ margin: "8px 0 0", color: "var(--neutral-600)" }}>{week.notes}</p>}
+                {week.notes && <div style={{ margin: "8px 0 0", color: "var(--neutral-600)" }}><MarkdownText value={week.notes} /></div>}
 
                 {weekImages(week.id).length > 0 && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
@@ -691,9 +690,8 @@ export default function GrowDetail() {
               </div>
             </div>
             <div className="form-row">
-              <label className="label">{t("grows.notes")}</label>
-              <textarea className="textarea" value={harvestForm.notes}
-                onChange={(e) => setHarvestForm({ ...harvestForm, notes: e.target.value })} rows={2} />
+              <MarkdownEditor label={t("grows.notes")} value={harvestForm.notes}
+                onChange={value => setHarvestForm({ ...harvestForm, notes: value })} />
             </div>
             {!harvest && (
               <div className="form-row">
@@ -714,7 +712,7 @@ export default function GrowDetail() {
               <div><strong>{t("grows.harvest_date")}:</strong> {harvest.harvest_date}</div>
               {harvest.weight != null && <div><strong>{t("grows.weight")}:</strong> {harvest.weight}{t("common.grams")}</div>}
             </div>
-            {harvest.notes && <p style={{ margin: "8px 0 0", color: "var(--neutral-600)" }}>{harvest.notes}</p>}
+            {harvest.notes && <div style={{ margin: "8px 0 0", color: "var(--neutral-600)" }}><MarkdownText value={harvest.notes} /></div>}
 
             {harvestImages().length > 0 && (
               <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>

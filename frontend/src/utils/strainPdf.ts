@@ -1,3 +1,4 @@
+import { markdownToText } from "./markdownToText";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import type { TFunction } from "i18next";
@@ -22,7 +23,7 @@ export async function strainPdf(strain: Strain, url: string | null, t: TFunction
     [t("strains.genetic_origin"), strain.genetic_origin],
     [t("strains.aroma"), strain.aroma],
     [t("strains.effects"), strain.effects],
-    [t("strains.description"), strain.description],
+    [t("strains.description"), markdownToText(strain.description)],
   ].filter(row => row[1]);
 
   if (image) {

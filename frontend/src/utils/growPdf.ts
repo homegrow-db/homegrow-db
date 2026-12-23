@@ -1,3 +1,4 @@
+import { markdownToText } from "./markdownToText";
 import { finishPdf, ink, margin, pdfDate, tableStyle } from "./pdfStyle";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
@@ -36,7 +37,7 @@ export async function growPdf(
       [t("grows.medium"), grow.medium ?? "-"],
       [t("grows.lighting"), grow.lighting ?? "-"],
       [t("grows.nutrients"), grow.nutrients ?? "-"],
-      [t("grows.notes"), grow.notes ?? "-"],
+      [t("grows.notes"), markdownToText(grow.notes) || "-"],
     ],
   });
 
@@ -54,7 +55,7 @@ export async function growPdf(
       head: [heading(t("grows.journal"), 7), [t("grows.week"), t("grows.notes"), t("grows.fertilizer"), t("grows.watering"), t("grows.light_intensity"), t("grows.light_cycle"), t("grows.temperature")]],
       body: weeks.map((w) => [
         w.entry_date ? `${w.week_number}.\n${pdfDate(w.entry_date, locale)}` : `${w.week_number}.`,
-        w.notes ?? "-",
+        markdownToText(w.notes) || "-",
         w.fertilizer ?? "-",
         w.watering ?? "-",
         w.light_intensity ?? "-",
@@ -82,7 +83,7 @@ export async function growPdf(
       body: [
         [t("grows.harvest_date"), pdfDate(harvest.harvest_date, locale)],
         [t("grows.weight"), harvest.weight != null ? `${harvest.weight.toLocaleString(locale)} ${t("common.grams")}` : "-"],
-        [t("grows.notes"), harvest.notes ?? "-"],
+        [t("grows.notes"), markdownToText(harvest.notes) || "-"],
       ],
     });
   }

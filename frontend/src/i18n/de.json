@@ -1,4 +1,19 @@
 {
+  "markdown": {
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "heading": "Überschrift",
+    "bullets": "Aufzählung",
+    "numbers": "Nummerierte Liste",
+    "quote": "Zitat",
+    "link": "Link",
+    "code": "Code",
+    "preview": "Vorschau",
+    "edit": "Bearbeiten",
+    "text": "Text",
+    "format": "Markdown-Formatierung",
+    "empty": "Noch kein Text vorhanden."
+  },
   "app": {
     "name": "Homegrow DB",
     "loading": "Lade..."
