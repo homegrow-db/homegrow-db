@@ -1,0 +1,27 @@
+name: Trigger Netlify landing page build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'landing-page/**'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request Netlify build for main
+        env:
+          BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [[ -z "$BUILD_HOOK" ]]; then
+            echo "::error::Missing NETLIFY_BUILD_HOOK repository secret"
+            exit 1
+          fi
+          curl --silent --show-error --fail --max-time 30 --output /dev/null \
+            --data '' "${BUILD_HOOK}?trigger_branch=main&trigger_title=GitHub%20${GITHUB_SHA}"
