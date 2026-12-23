@@ -189,7 +189,10 @@ export default function Grows() {
                   </td>
                   <td>{strainMap.get(g.strain_id) ?? g.strain_id}</td>
                   <td>{g.start_date}</td>
-                  <td>{g.end_date ?? "-"}</td>
+                  <td>
+                    {g.end_date ?? "-"}
+                    {g.status === "completed" && <GrowProgress grow={g} />}
+                  </td>
                   <td>
                     <span className={`badge badge-${g.status}`}>
                       {t(`grows.status_${g.status}`)}

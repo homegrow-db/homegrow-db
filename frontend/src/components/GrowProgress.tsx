@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 const DAY_MS = 86400000;
 const DEFAULT_GROW_DAYS = 98;
 
@@ -27,12 +29,15 @@ export function growProgressDays(grow: {
   status: string;
 }): { day: number; total: number } | null {
   if (!grow.start_date) return null;
-  if (grow.status === "completed") return null;
+  if (grow.status === "completed" && !grow.end_date) return null;
 
   const parseDay = (s: string) => new Date(`${s}T00:00:00Z`).getTime();
   const start = parseDay(grow.start_date);
   const end = grow.end_date ? parseDay(grow.end_date) : start + DEFAULT_GROW_DAYS * DAY_MS;
   const total = Math.round((end - start) / DAY_MS);
+  if (grow.status === "completed") {
+    return total >= 0 ? { day: total, total } : null;
+  }
   if (total <= 0) return null;
 
   const today = parseDay(new Date().toISOString().slice(0, 10));
@@ -72,16 +77,39 @@ export function growEstimatedEnd(grow: {
 }
 
 export default function GrowProgress({ grow }: { grow: { start_date: string; end_date: string | null; status: string } }) {
+  const { t } = useTranslation();
   const pct = growProgressPercent(grow);
   const days = growProgressDays(grow);
+  const completed = grow.status === "completed";
+  const progress = days && !completed ? days : null;
+
+  let duration = "";
+  if (completed) {
+    if (!days) {
+      duration = t(grow.end_date ? "grows.invalid_dates" : "grows.missing_end");
+    } else {
+      const weeks = Math.floor(days.total / 7);
+      const remainder = days.total % 7;
+      duration = t("grows.duration_days", { count: days.total });
+      if (weeks > 0) {
+        const parts = [t("grows.duration_weeks", { count: weeks })];
+        if (remainder) parts.push(t("grows.duration_days", { count: remainder }));
+        duration += ` (${parts.join(", ")})`;
+      }
+    }
+  }
+
   return (
-    <div className="grow-progress" title={days ? `Tag ${days.day} von ${days.total}` : `${pct}%`}>
-      <div className="grow-progress-track">
-        <div className="grow-progress-fill" style={{ width: `${pct}%` }} />
+    <>
+      {duration && <div className="grow-duration">{duration}</div>}
+      <div className="grow-progress" title={progress ? t("grows.progress_days", progress) : `${pct}%`}>
+        <div className="grow-progress-track">
+          <div className="grow-progress-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="grow-progress-label">
+          {progress ? `(${progress.day}/${progress.total}) ` : ""}{pct}%
+        </span>
       </div>
-      <span className="grow-progress-label">
-        {days ? `(${days.day}/${days.total}) ` : ""}{pct}%
-      </span>
-    </div>
+    </>
   );
 }
