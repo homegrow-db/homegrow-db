@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/sources': 'http://localhost:8000',
+      '/compounds': 'http://localhost:8000',
       '/assertions': 'http://localhost:8000',
       '/auth': 'http://localhost:8000',
       '/strains': {

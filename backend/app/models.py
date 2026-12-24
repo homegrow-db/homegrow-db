@@ -340,3 +340,45 @@ class AuditEvent(Base):
     version: Mapped[int]
     strain_id: Mapped[uuid.UUID | None]
     created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
+class CatalogRelease(Base):
+    __tablename__ = "compound_releases"
+    version: Mapped[str] = mapped_column(String(48), primary_key=True)
+    approved_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class Compound(Base):
+    __tablename__ = "compounds"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True)
+    catalog_version: Mapped[str] = mapped_column(ForeignKey("compound_releases.version"))
+    entry: Mapped[str]
+    name_de: Mapped[str]
+    name_en: Mapped[str]
+    chemical_class: Mapped[str]
+    subclass: Mapped[str | None]
+    specificity: Mapped[str]
+    parent_compound_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("compounds.id"))
+    cas: Mapped[str | None]
+    pubchem_cid: Mapped[int | None]
+    inchikey: Mapped[str | None]
+    source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"))
+    aliases: Mapped[list["CompoundAlias"]] = relationship(order_by="CompoundAlias.name", lazy="selectin")
+
+
+class CompoundAlias(Base):
+    __tablename__ = "compound_aliases"
+    compound_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compounds.id", ondelete="CASCADE"), primary_key=True)
+    name: Mapped[str] = mapped_column(String(150), primary_key=True)
+    language: Mapped[str] = mapped_column(String(8), primary_key=True)
+    conflict: Mapped[bool] = mapped_column(default=False)
+
+
+class CompoundAroma(Base):
+    __tablename__ = "compound_aroma_assertions"
+    compound_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compounds.id", ondelete="CASCADE"), primary_key=True)
+    term: Mapped[str] = mapped_column(String(64), primary_key=True)
+    scope: Mapped[str]
+    source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"))

@@ -1522,3 +1522,41 @@ dialog.modal-overlay::backdrop {
 @media (max-width: 850px) {
   .reference-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+.catalog { overflow-wrap: anywhere; }
+.catalog-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
+.catalog-filters label { min-width: 0; font-size: .83rem; font-weight: 600; }
+.catalog-filters select { display: block; margin-top: 5px; }
+.compound-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: 16px; }
+.compound-tile {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  color: var(--neutral-800);
+  text-decoration: none;
+}
+.compound-tile:is(:hover, :focus-visible) { border-color: var(--green-500); box-shadow: var(--shadow-sm); }
+.compound-tile div { display: flex; gap: 7px; align-items: center; font-size: .8rem; font-weight: 600; color: var(--green-700); }
+.compound-tile div svg:last-child { margin-left: auto; }
+.compound-tile strong { font-size: 1.13rem; }
+.catalog small, .catalog p { color: var(--neutral-600); line-height: 1.55; }
+.catalog p { margin: 8px 0 16px; }
+.catalog small { display: block; }
+.compound-detail { margin-top: 18px; }
+.compound-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+.compound-info section, .catalog-candidate details { border-top: 1px solid var(--neutral-200); padding: 14px 0; }
+.compound-info h3 { font-size: 1rem; }
+.compound-reference { display: grid; gap: 6px; margin: 10px 0; font-size: .9rem; }
+.compound-reference a { text-decoration: underline; text-underline-offset: 3px; }
+.catalog-candidate summary { cursor: pointer; font-weight: 600; }
+[data-theme="dark"] .compound-tile { background: var(--neutral-50); }
+[data-theme="dark"] .compound-tile div { color: var(--green-400); }
+@media (max-width: 680px) {
+  .compound-info { grid-template-columns: 1fr; gap: 4px; }
+  .catalog-filters label { width: 100%; }
+  .bottom-nav-item { min-width: 0; }
+  .bottom-nav-label { font-size: clamp(8px, 2.25vw, 10px); text-transform: none; }
+}

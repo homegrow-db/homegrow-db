@@ -1,3 +1,4 @@
+import CompoundCatalog from "./pages/CompoundCatalog";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -39,6 +40,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="terpenes/:id?" element={<CompoundCatalog />} />
         <Route path="library" element={<Sources />} />
         <Route path="library/:id" element={<SourceDetail />} />
         <Route path="strains" element={<Strains />} />
