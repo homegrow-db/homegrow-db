@@ -10,6 +10,9 @@ export interface BackupCounts {
   grow_harvests: number;
   grow_events: number;
   grow_images: number;
+  sources?: number;
+  assertions?: number;
+  strain_assertions?: number;
 }
 
 export interface BackupImportResult {

@@ -1501,3 +1501,24 @@ dialog.modal-overlay::backdrop {
 .markdown-body blockquote { border-left: 3px solid var(--green-600); padding-left: .8em; }
 .markdown-body pre, .markdown-body code { white-space: pre-wrap; background: var(--neutral-100); border-radius: 4px; padding: .1em .3em; }
 .markdown-body a { text-decoration: underline; }
+
+.references { overflow-wrap: anywhere; }
+.reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; margin-top: 20px; }
+.references :is(.form-card, label, select, input, span) { min-width: 0; max-width: 100%; }
+.references h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.references :is(form:not(.search-bar), .citation) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.references form:not(.search-bar, .form-card), .references .form-card .form-card { margin-top: 16px; }
+.references :is(button.btn, .citation a) { justify-self: start; }
+.references label { font-size: .88rem; font-weight: 600; }
+.references label :is(.input, .select, .textarea) { margin-top: 5px; font-weight: 400; }
+.references small { display: block; color: var(--neutral-600); font-size: .83rem; }
+.references .citation { padding: 14px 0; gap: 6px; white-space: pre-wrap; }
+.references .citation a, .source-links > a { text-decoration: underline; text-underline-offset: 3px; }
+.references summary { cursor: pointer; margin-top: 12px; font-weight: 600; }
+.reference-row, .statement-card, .source-links article { border-top: 1px solid var(--neutral-200); margin-top: 14px; }
+.reference-row { display: flex; gap: 12px; align-items: center; padding-top: 14px; }
+.reference-row svg { flex: none; }
+.references [role=alert] { color: var(--danger); }
+@media (max-width: 850px) {
+  .reference-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

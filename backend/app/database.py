@@ -1,3 +1,6 @@
+import sqlite3
+from sqlalchemy import event, Engine
+from sqlalchemy.dialects.sqlite.aiosqlite import AsyncAdapt_aiosqlite_connection
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -21,3 +24,11 @@ async def get_db() -> AsyncSession:
             raise
         finally:
             await session.close()
+
+
+@event.listens_for(Engine, "connect")
+def enable_sqlite_foreign_keys(connection, _):
+    if isinstance(connection, (sqlite3.Connection, AsyncAdapt_aiosqlite_connection)):
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()

@@ -5,8 +5,13 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      '/sources': 'http://localhost:8000',
+      '/assertions': 'http://localhost:8000',
       '/auth': 'http://localhost:8000',
-      '/strains': 'http://localhost:8000',
+      '/strains': {
+        target: 'http://localhost:8000',
+        bypass: req => req.headers.accept?.includes('text/html') ? '/index.html' : undefined,
+      },
       '/seeds': 'http://localhost:8000',
       '/grows': 'http://localhost:8000',
       '/search': 'http://localhost:8000',

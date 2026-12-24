@@ -11,7 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Uuid as SAUuid
 
 from app.config import settings
+from app.services.source_backup import export_sources, restore_sources, validate_archive
 from app.models import (
+    Assertion,
+    AuditEvent,
+    Source,
+    StrainAssertion,
     Grow,
     GrowEvent,
     GrowHarvest,
@@ -23,7 +28,7 @@ from app.models import (
 )
 
 BACKUP_FORMAT = "homegrow-db-backup"
-BACKUP_VERSION = 1
+BACKUP_VERSION = 2
 
 _MODELS_BY_KEY = {
     "strains": Strain,
@@ -35,7 +40,7 @@ _MODELS_BY_KEY = {
     "grow_images": GrowImage,
 }
 
-_DELETE_ORDER = [GrowImage, GrowHarvest, GrowEvent, GrowWeek, Grow, Seed, Strain]
+_DELETE_ORDER = [StrainAssertion, Assertion, Source, AuditEvent, GrowImage, GrowHarvest, GrowEvent, GrowWeek, Grow, Seed, Strain]
 
 _FK_TARGETS = {
     "strain_id": "strains",
@@ -124,6 +129,7 @@ async def build_backup(db: AsyncSession, user: User) -> bytes:
     payload = {
         "format": BACKUP_FORMAT,
         "version": BACKUP_VERSION,
+        "references": await export_sources(db, user),
         "exported_at": datetime.utcnow().isoformat(),
         "user": {
             "username": user.username,
@@ -188,7 +194,7 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
 
     if payload.get("format") != BACKUP_FORMAT:
         raise BackupValidationError("Die Datei ist kein Homegrow-DB-Backup.")
-    if payload.get("version") != BACKUP_VERSION:
+    if payload.get("version") not in (1, BACKUP_VERSION):
         raise BackupValidationError(f"Nicht unterstützte Backup-Version: {payload.get('version')}")
 
     image_data: dict[str, bytes] = {}
@@ -196,6 +202,14 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
         if name.startswith("images/"):
             image_data[os.path.basename(name)] = data
 
+    try:
+        archive = validate_archive(payload) if payload["version"] == 2 else None
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise BackupValidationError("Invalid source archive") from exc
+    if archive is None and await db.scalar(select(Source.id).where(Source.user_id == user.id).limit(1)):
+        raise BackupValidationError("Legacy backup would discard existing sources")
+    if archive is None and await db.scalar(select(Assertion.id).where(Assertion.user_id == user.id).limit(1)):
+        raise BackupValidationError("Legacy backup would discard existing assertions")
     await _clear_user_data(db, user)
 
     counts = {}
@@ -246,7 +260,11 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
             if key == "grow_images":
                 created_images.append(instance)
         db.add_all(instances)
+        await db.flush()
         counts[key] = len(instances)
+
+    if archive is not None:
+        counts.update(await restore_sources(db, user, archive, id_maps["strains"]))
 
     avatar_restored = False
     user_info = payload.get("user") or {}

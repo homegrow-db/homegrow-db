@@ -5,6 +5,8 @@ import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Sources from "./pages/Sources";
+import SourceDetail from "./pages/SourceDetail";
 import Strains from "./pages/Strains";
 import StrainDetail from "./pages/StrainDetail";
 import StrainView from "./pages/StrainView";
@@ -37,6 +39,8 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="library" element={<Sources />} />
+        <Route path="library/:id" element={<SourceDetail />} />
         <Route path="strains" element={<Strains />} />
         <Route path="strains/:id" element={<StrainView />} />
         <Route path="strains/:id/edit" element={<StrainDetail />} />

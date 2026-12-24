@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import UniqueConstraint, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -276,3 +276,67 @@ class GrowImage(Base):
     grow_harvest: Mapped["GrowHarvest | None"] = relationship(back_populates="images")
     strain: Mapped["Strain | None"] = relationship(back_populates="images")
     seed: Mapped["Seed | None"] = relationship(back_populates="images")
+
+
+class Source(Base):
+    __tablename__ = "sources"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Only curated public references have no owner. Visibility is immutable.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(default=1)
+
+
+class SourceVersion(Base):
+    __tablename__ = "source_versions"
+    __table_args__ = (UniqueConstraint("source_id", "version"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    title: Mapped[str]
+    source_type: Mapped[str]
+    url: Mapped[str | None]
+    document_ref: Mapped[str | None]
+    locator: Mapped[str | None]
+    notes: Mapped[str | None]
+    retrieved_at: Mapped[date | None]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
+class Assertion(Base):
+    __tablename__ = "assertions"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(default=1)
+
+
+class AssertionVersion(Base):
+    __tablename__ = "assertion_versions"
+    __table_args__ = (UniqueConstraint("assertion_id", "version"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    assertion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assertions.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"), index=True)
+    raw_statement: Mapped[str]
+    locator: Mapped[str | None]
+    review_status: Mapped[str] = mapped_column(default="unreviewed")
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
+class StrainAssertion(Base):
+    __tablename__ = "strain_assertions"
+    __table_args__ = (UniqueConstraint("strain_id", "assertion_id"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    strain_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("strains.id", ondelete="CASCADE"))
+    assertion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assertions.id", ondelete="CASCADE"))
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    action: Mapped[str]
+    object_id: Mapped[uuid.UUID]
+    version: Mapped[int]
+    strain_id: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)

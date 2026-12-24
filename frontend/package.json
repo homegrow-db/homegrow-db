@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:sources": "npm run build && node tests/sources.cjs"
   },
   "dependencies": {
     "i18next": "^26.3.6",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "oxlint": "^1.71.0",
+    "playwright-core": "1.66.1",
     "typescript": "~6.0.2",
     "vite": "^8.1.1"
   }

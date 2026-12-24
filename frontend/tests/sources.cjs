@@ -1,0 +1,90 @@
+const { chromium } = require("playwright-core"),
+  path = require("path"),
+  assert = require("node:assert/strict");
+process.chdir(path.resolve(__dirname, "../.."));
+(async () => {
+  const b = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "chrome" });
+  try {
+    for (const lang of ["de", "en"]) {
+      const child = require("child_process").spawn(
+        process.env.PYTHON || "backend/.venv/bin/python",
+        ["-B", "backend/tests/source_browser_fixture.py", lang],
+        { stdio: ["pipe", "pipe", "inherit"] },
+      );
+      try {
+        const lines = require("readline").createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+        const [token, id] = JSON.parse((await lines.next()).value);
+        const p = await b.newPage({ viewport: { width: lang === "de" ? 1360 : 375, height: 840 } });
+        const errors = [];
+        p.setDefaultTimeout(7000);
+        p.on("pageerror", (e) => errors.push(e.message));
+        await p.route("**/*", async (r) => {
+          const req = r.request(),
+            url = new URL(req.url()),
+            u = url.pathname;
+          if (url.hostname !== "test" || url.protocol !== "http:") return r.abort();
+          if (req.resourceType() === "document" || u.startsWith("/assets/") || u.endsWith(".svg"))
+            return r.fulfill({
+              path: path.resolve(
+                "frontend/dist",
+                req.resourceType() === "document" ? "index.html" : u.slice(1),
+              ),
+            });
+          child.stdin.write(
+            JSON.stringify([req.method(), u + url.search, req.postData(), req.headers().authorization]) +
+              "\n",
+          );
+          const response = JSON.parse((await lines.next()).value);
+          if (response.status >= 400 && !u.includes("image")) console.log(u, response.body.slice(0, 120));
+          return r.fulfill(response);
+        });
+        await p.addInitScript((token) => localStorage.setItem("token", token), token);
+        await p.goto("http://test/library");
+        const el = (s) => p.locator(s);
+        await el("[name=title]").waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await el("[name=title]").fill("Demo <script>test</script>");
+        await el("[name=url]").fill("https://example.org/ref");
+        await el(".source-editor button[type=submit]").click();
+        await el("[name=raw_statement]").waitFor();
+        assert.equal(await el(".citation script").count(), 0);
+        await el(".reference-grid > section:first-child button").first().press("Enter");
+        await el("[name=title]").fill("Corrected reference");
+        await el(".source-editor button[type=submit]").click();
+        await p.getByText("Corrected reference", { exact: true }).first().waitFor();
+        await el(".reference-grid > section:first-child summary").click();
+        await p.getByText("Demo <script>test</script>", { exact: true }).waitFor();
+        assert.equal(await el(".citation script").count(), 0);
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await el("[name=raw_statement]").fill("Original note");
+        await el(".statement-editor button[type=submit]").click();
+        await p.getByText("Original note", { exact: true }).first().waitFor();
+        await p.reload();
+        await p.getByText("Original note", { exact: true }).first().waitFor();
+        await el(".statement-edit").first().click();
+        await el(".statement-card textarea").fill("Correction");
+        await el(".statement-card button[type=submit]").first().click();
+        await p.getByText("Correction", { exact: true }).first().waitFor();
+        await el(".statement-card summary").first().click();
+        await p.getByText("Original note", { exact: true }).first().waitFor();
+        await p.goto("http://test/strains/" + id);
+        await el(".source-links select option").nth(1).waitFor({ state: "attached" });
+        await el(".source-links select").selectOption({ index: 1 });
+        await el(".source-links button[type=submit]").click();
+        await el(".unlink-source").waitFor();
+        await p.reload();
+        await el(".unlink-source").waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await el(".unlink-source").click();
+        await el(".unlink-source").waitFor({ state: "detached" });
+        assert.deepEqual(errors, []);
+        console.log(lang, "OK");
+        await p.close();
+      } finally {
+        child.stdin.end();
+      }
+    }
+  } finally {
+    await b.close();
+  }
+})();

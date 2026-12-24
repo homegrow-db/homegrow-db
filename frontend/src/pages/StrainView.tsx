@@ -1,3 +1,4 @@
+import StrainSources from "../components/StrainSources";
 import { MarkdownText } from "../components/MarkdownEditor";
 import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
 import { strainPdf } from "../utils/strainPdf";
@@ -164,6 +165,7 @@ export default function StrainView() {
         </div>
       </div>
 
+      <StrainSources key={strain.id} id={strain.id} />
       {lightboxOpen && (
         <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>
           <button className="lightbox-close" aria-label={t("common.close")} onClick={() => setLightboxOpen(false)}><X size={19} aria-hidden="true" /></button>
