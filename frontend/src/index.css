@@ -1560,3 +1560,33 @@ dialog.modal-overlay::backdrop {
   .bottom-nav-item { min-width: 0; }
   .bottom-nav-label { font-size: clamp(8px, 2.25vw, 10px); text-transform: none; }
 }
+
+.chemical-profiles, .profile-filters { overflow-wrap: anywhere; min-width: 0; }
+.profile-actions, .profile-filters summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.profile-actions h2 { margin: 0 auto 0 0; }
+.chemical-profiles summary, .profile-filters summary { cursor: pointer; font-weight: 600; }
+.profile-filters.form-card { margin: 14px 0; padding: 14px 18px; }
+.profile-editor, .profile-filters form, .profile-details, .profile-record {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px;
+}
+.profile-editor fieldset, .profile-filters fieldset {
+  min-width: 0; padding: 14px; border: 1px solid var(--neutral-200); border-radius: var(--radius-md);
+}
+.profile-editor legend, .profile-filters legend { font-weight: 600; padding: 0 6px; }
+.profile-fields, .compound-choices, .profile-details dl {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px;
+}
+.profile-fields { margin: 10px 0; align-items: end; }
+.profile-editor label, .profile-filters label, .profile-details dt { font-size: .86rem; font-weight: 500; min-width: 0; }
+.profile-fields :is(input, select) { margin-top: 5px; max-width: 100%; }
+.profile-filters :disabled { opacity: .65; }
+.profile-filters input[type=checkbox] { accent-color: var(--green-600); }
+.chemical-profiles small, .profile-filters small, .profile-details dt { display: block; color: var(--neutral-600); }
+.profile-record { border-top: 1px solid var(--neutral-200); }
+.profile-value { padding: 12px; border-radius: var(--radius-sm); background: var(--neutral-50); }
+.profile-value[data-state=invalid] { border-left: 4px solid var(--danger); }
+.profile-details a, .profile-editor a { justify-self: start; text-decoration: underline; text-underline-offset: 3px; }
+.profile-value .compound-chip { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; margin-bottom: 6px; }
+.compound-chip svg { flex: none; }
+.chemical-profiles [role=alert], .profile-filters [role=alert] { color: var(--danger); }
+.profile-note { font-size: .88rem; color: var(--neutral-600); margin: 0 0 14px; }

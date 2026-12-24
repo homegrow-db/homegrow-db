@@ -1,3 +1,4 @@
+import ProfileFilters from "../components/ProfileFilters";
 import SearchBar from "../components/SearchBar";
 import ViewToggle, { type View } from "../components/ViewToggle";
 import { useSearch } from "../hooks/useSearch";
@@ -50,19 +51,24 @@ export default function Strains() {
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [filters, setFilters] = useState("");
   const request = useRef(0);
 
   const load = useCallback(async (q: string, sb: string, so: "asc" | "desc") => {
+    const current = ++request.current;
     try {
-      const current = ++request.current;
-      const data = await getStrains(0, 100, q || undefined, sb, so);
+      const data = await getStrains(0, 100, q || undefined, sb, so, filters);
       if (current !== request.current) return;
+      setError("");
       setStrains(data.items);
       setTotal(data.total);
     } catch (e: unknown) {
+      if (current !== request.current) return;
+      setStrains([]);
+      setTotal(0);
       setError(e instanceof Error ? e.message : t("common.error"));
     }
-  }, [t]);
+  }, [t, filters]);
 
   useEffect(() => {
     load(search, sortBy, sortOrder);
@@ -84,7 +90,7 @@ export default function Strains() {
       const rows: Strain[] = [];
       const query = input.value;
       while (true) {
-        const page = await getStrains(rows.length, 500, query, sortBy, sortOrder);
+        const page = await getStrains(rows.length, 500, query, sortBy, sortOrder, filters);
         rows.push(...page.items);
         if (!page.items.length || rows.length >= page.total) break;
       }
@@ -153,6 +159,9 @@ export default function Strains() {
         <ViewToggle view={view} onChange={setView} />
       </div>
       <SearchBar placeholder={t("strains.search_placeholder")} {...input} />
+      <ProfileFilters apply={setFilters} active={!!filters} />
+      {filters && filters !== "in_stock=true" && !filters.includes("missing_profiles") &&
+        <p className="profile-note">{t("profiles.matchHint")}</p>}
       {error && <div className="alert alert-error">{error}</div>}
       <div className="form-card">
         <form className="inline-form" onSubmit={handleCreate}>
@@ -198,7 +207,7 @@ export default function Strains() {
               {strains.length === 0 && (
                 <tr>
                   <td colSpan={8} style={{ textAlign: "center", color: "var(--neutral-400)", padding: 32 }}>
-                    {search ? t("dashboard.no_results") : t("strains.no_strains")}
+                    {search || filters ? t("dashboard.no_results") : t("strains.no_strains")}
                   </td>
                 </tr>
               )}
@@ -246,7 +255,7 @@ export default function Strains() {
         <div className="strain-grid">
           {strains.length === 0 ? (
             <p style={{ color: "var(--neutral-400)", gridColumn: "1 / -1", textAlign: "center", padding: 32 }}>
-              {search ? t("dashboard.no_results") : t("strains.no_strains")}
+              {search || filters ? t("dashboard.no_results") : t("strains.no_strains")}
             </p>
           ) : (
             strains.map((s) => (

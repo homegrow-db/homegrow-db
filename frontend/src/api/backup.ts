@@ -10,6 +10,7 @@ export interface BackupCounts {
   grow_harvests: number;
   grow_events: number;
   grow_images: number;
+  chemical_profiles?: number;
   sources?: number;
   assertions?: number;
   strain_assertions?: number;

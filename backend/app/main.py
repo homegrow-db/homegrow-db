@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.grow_migration import add_grow_start_flag, add_week_entry_date
 from app.database import Base, engine
-from app.routers import compounds, assertions, sources, auth, backup, grows, search, seeds, strains
+from app.routers import chemical_profiles, compounds, assertions, sources, auth, backup, grows, search, seeds, strains
 
 app = FastAPI(
     title="Cannabis Grow & Seed Tracker",
@@ -28,6 +28,7 @@ app.include_router(compounds.router)
 app.include_router(sources.router)
 app.include_router(assertions.router)
 app.include_router(backup.router)
+app.include_router(chemical_profiles.router)
 app.include_router(strains.router)
 app.include_router(seeds.router)
 app.include_router(grows.router)

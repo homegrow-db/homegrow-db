@@ -11,9 +11,9 @@ Nur Administratoren können öffentliche Fachquellen anlegen und korrigieren. Al
 
 ## Sicherung und Wiederherstellung
 
-Der bestehende Backup-Zugang bleibt auf Administratoren beschränkt. Ein Export umfasst das Konto des angemeldeten Administrators. Version 2 enthält private Quellen, Aussagen, Fassungen, Zuordnungen und deren Änderungsereignisse. Referenzierte öffentliche Quellen sind als Kopie enthalten. Ein Import verwendet identische öffentliche Fassungen weiter und legt fehlende oder abweichende Quellen privat an. Der Export ist keine vollständige Sicherung der gesamten Installation.
+Der bestehende Backup-Zugang bleibt auf Administratoren beschränkt. Ein Export umfasst das Konto des angemeldeten Administrators. Seit Version 2 enthält das Backup private Quellen, Aussagen, Fassungen, Zuordnungen und deren Änderungsereignisse. Referenzierte öffentliche Quellen sind als Kopie enthalten. Ein Import verwendet identische öffentliche Fassungen weiter und legt fehlende oder abweichende Quellen privat an. Der Export ist keine vollständige Sicherung der gesamten Installation.
 
-Ein Backup der Version 1 kann in ein Konto ohne private Quellen oder Aussagen eingespielt werden. Andernfalls wird der Import vor dem Löschen abgelehnt. Alte Anwendungsversionen verstehen das neue Format nicht.
+Version 3 sichert zusätzlich [Terpenprofile](chemical-profiles.de.md). Versionen 1 und 2 können nur eingespielt werden, wenn keine Profile vorliegen. Ein Backup der Version 1 kann in ein Konto ohne private Quellen oder Aussagen eingespielt werden. Andernfalls wird der Import vor dem Löschen abgelehnt. Alte Anwendungsversionen verstehen das neue Format nicht.
 
 ## Technische Prüfung
 

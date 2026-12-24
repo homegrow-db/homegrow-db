@@ -9,6 +9,7 @@ from app import models
 from app.database import Base
 
 NEW = {
+    "chemical_profiles", "chemical_profile_revisions", "profile_values", "analyte_definitions",
     "compound_releases", "compounds", "compound_aliases", "compound_aroma_assertions",
     "sources",
     "source_versions",

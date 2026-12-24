@@ -1,16 +1,17 @@
 import os
 import uuid
+from datetime import date
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.utils.image import convert_heic_to_png
 from app.crud import (
-    count_strains,
     clear_strain_primary_images,
+    count_strains,
     create_grow_image,
     create_strain,
     delete_strain,
@@ -24,7 +25,17 @@ from app.crud import (
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import User
-from app.schemas import GrowImageResponse, PaginatedResponse, StrainCreate, StrainResponse, StrainUpdate
+from app.profile_schemas import Basis, Number, Scope, State, Unit
+from app.schemas import (
+    GrowImageResponse,
+    PaginatedResponse,
+    StrainCreate,
+    StrainResponse,
+    StrainUpdate,
+)
+from app.services.chemical_profiles import filter_strains
+from app.source_schemas import Kind
+from app.utils.image import convert_heic_to_png
 
 router = APIRouter(prefix="/strains", tags=["Strains"])
 
@@ -39,11 +50,35 @@ async def list_strains(
     search: str | None = Query(None),
     sort_by: str | None = Query(None),
     sort_order: str = Query("asc"),
+    compound_ids: list[uuid.UUID] = Query(default=[], max_length=50),
+    compound_match: Literal["all", "any"] = "any",
+    include_family: bool = False,
+    scope: Scope | None = None,
+    source_kind: Kind | None = None,
+    source_id: uuid.UUID | None = None,
+    result_state: State | None = None,
+    since: date | None = None,
+    missing_profiles: bool = False,
+    in_stock: bool = False,
+    minimum: Number | None = None,
+    maximum: Number | None = None,
+    unit: Unit | None = None,
+    basis: Basis | None = None,
+    matrix: str | None = Query(None, max_length=300),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    items = await get_strains(db, user_id=current_user.id, skip=skip, limit=limit, search=search, sort_by=sort_by, sort_order=sort_order)
-    total = await count_strains(db, user_id=current_user.id, search=search)
+    filters = await filter_strains(
+        db, current_user, ids=compound_ids, match=compound_match, family=include_family,
+        scope=scope, source_kind=source_kind, source_id=source_id, state=result_state,
+        since=since, missing=missing_profiles, stock=in_stock, minimum=minimum,
+        maximum=maximum, unit=unit, basis=basis, matrix=matrix,
+    )
+    items = await get_strains(
+        db, filters=filters, user_id=current_user.id, skip=skip, limit=limit,
+        search=search, sort_by=sort_by, sort_order=sort_order,
+    )
+    total = await count_strains(db, filters=filters, user_id=current_user.id, search=search)
     seed_counts = await get_seed_counts_by_strain(
         db, user_id=current_user.id, strain_ids=[s.id for s in items]
     )

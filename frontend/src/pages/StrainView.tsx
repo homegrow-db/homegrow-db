@@ -1,3 +1,4 @@
+import ChemicalProfiles from "../components/ChemicalProfiles";
 import StrainSources from "../components/StrainSources";
 import { MarkdownText } from "../components/MarkdownEditor";
 import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
@@ -100,6 +101,7 @@ export default function StrainView() {
 
           <div className="form-card">
             <h2 style={{ marginBottom: 16 }}>{t("strains.strain_details")}</h2>
+            {(strain.genetic_origin || strain.aroma || strain.effects) && <p className="profile-note">{t("profiles.legacy")}</p>}
             <div className="detail-grid">
               <div className="form-row">
                 <label className="label">{t("strains.genetic_origin")}</label>
@@ -165,6 +167,7 @@ export default function StrainView() {
         </div>
       </div>
 
+      <ChemicalProfiles key={"profiles-"+strain.id} id={strain.id} />
       <StrainSources key={strain.id} id={strain.id} />
       {lightboxOpen && (
         <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>

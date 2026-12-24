@@ -176,6 +176,7 @@ export default function Profile() {
         seeds: res.counts.seeds,
         grows: res.counts.grows,
         images: res.counts.grow_images,
+        profiles: res.counts.chemical_profiles ?? 0,
         sources: res.counts.sources ?? 0,
         assertions: res.counts.assertions ?? 0,
       }));

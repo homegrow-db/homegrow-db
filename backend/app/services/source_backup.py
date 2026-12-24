@@ -11,12 +11,17 @@ from app.models import (
     Assertion,
     AssertionVersion,
     AuditEvent,
+    ChemicalProfile,
     Source,
     SourceVersion,
     Strain,
     StrainAssertion,
 )
+from app.profile_schemas import ProfileRead
 from app.services.assertions import assertion_query, assertion_read
+from app.services.chemical_profiles import insert_revision
+from app.services.chemical_profiles import query as profile_query
+from app.services.chemical_profiles import read as read_profile
 from app.services.sources import source_query, source_read
 from app.source_schemas import AssertionRead, Input, SourceRead
 
@@ -29,7 +34,7 @@ class Assignment(Input):
 class Event(Input):
     object_id: UUID
     strain_id: UUID | None
-    action: Literal["source", "assertion", "link", "unlink"]
+    action: Literal["source", "assertion", "link", "unlink", "profile", "profile_remove"]
     version: int
     created_at: datetime
 
@@ -39,15 +44,18 @@ class Archive(Input):
     assertions: list[AssertionRead]
     links: list[Assignment]
     events: list[Event]
+    profiles: list[ProfileRead]
 
 
 async def export_sources(db, user):
     statements = [assertion_read(row) for row in await db.execute(assertion_query(user, history=True))]
-    refs = {a.source_id for a in statements}
+    profiles = [read_profile(row) for row in await db.execute(profile_query(user, history=True))]
+    refs = {a.source_id for a in statements} | {p.source_id for p in profiles}
     query = source_query(user).where((Source.user_id == user.id) | Source.id.in_(refs))
     sources = [source_read(row) for row in await db.execute(query)]
     refs.update(s.id for s in sources)
     ids = {a.id for a in statements}
+    profile_ids = {p.id for p in profiles}
     links = await db.scalars(
         select(StrainAssertion)
         .join(Strain)
@@ -58,9 +66,12 @@ async def export_sources(db, user):
         )
     )
     events = await db.scalars(
-        select(AuditEvent).where(AuditEvent.user_id == user.id, AuditEvent.object_id.in_(ids | refs))
+        select(AuditEvent).where(
+            AuditEvent.user_id == user.id, AuditEvent.object_id.in_(ids | refs | profile_ids)
+        )
     )
     return Archive(
+        profiles=profiles,
         sources=sources,
         assertions=statements,
         links=[Assignment.model_validate(v, from_attributes=True) for v in links],
@@ -79,7 +90,12 @@ def groups(rows):
 
 
 def validate_archive(payload):
-    archive = Archive.model_validate(payload["references"])
+    references = payload["references"]
+    if payload["version"] == 2:
+        if "profiles" in references:
+            raise ValueError("Unexpected profile section")
+        references = {**references, "profiles": []}
+    archive = Archive.model_validate(references)
     sources = groups(archive.sources)
     statements = groups(archive.assertions)
     strains = {UUID(s["id"]) for s in payload["strains"]}
@@ -92,6 +108,18 @@ def validate_archive(payload):
         for a in versions:
             if not 1 <= a.source_version <= len(sources.get(a.source_id, [])):
                 raise ValueError("Missing version")
+    profiles = groups(archive.profiles)
+    for versions in profiles.values():
+        for v in versions:
+            if (
+                v.strain_id not in strains
+                or v.strain_id != versions[0].strain_id
+                or (v.removed and v != versions[-1])
+            ):
+                raise ValueError("Invalid profile history")
+            if v.source_version > len(sources.get(v.source_id, [])):
+                raise ValueError("Unknown profile source")
+            v.check_source(sources[v.source_id][v.source_version - 1].source_type)
     seen = set()
     for link in archive.links:
         pair = (link.strain_id, link.assertion_id)
@@ -99,7 +127,9 @@ def validate_archive(payload):
             raise ValueError("Invalid assignment")
         seen.add(pair)
     for e in archive.events:
-        table = sources if e.action == "source" else statements
+        table = (
+            profiles if e.action.startswith("profile") else sources if e.action == "source" else statements
+        )
         if not 1 <= e.version <= len(table.get(e.object_id, [])):
             raise ValueError("Invalid event")
     return archive
@@ -155,8 +185,22 @@ async def restore_sources(db, user, archive, strain_map):
                 assertion_id=statements[link.assertion_id],
             )
         )
+    profiles = {}
+    for key, versions in groups(archive.profiles).items():
+        head = ChemicalProfile(
+            user_id=user.id, strain_id=strain_map[str(versions[0].strain_id)], version=len(versions)
+        )
+        db.add(head)
+        await db.flush()
+        profiles[key] = head.id
+        for v in versions:
+            await insert_revision(
+                db, head, revisions[v.source_id, v.source_version], v, v.version, v.removed, v.created_at
+            )
     for e in archive.events:
-        table = sources if e.action == "source" else statements
+        table = (
+            profiles if e.action.startswith("profile") else sources if e.action == "source" else statements
+        )
         db.add(
             AuditEvent(
                 user_id=user.id,
@@ -169,6 +213,7 @@ async def restore_sources(db, user, archive, strain_map):
         )
     await db.flush()
     return {
+        "chemical_profiles": len(profiles),
         "sources": len(sources),
         "assertions": len(statements),
         "strain_assertions": len(archive.links),

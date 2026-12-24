@@ -96,8 +96,9 @@ async def get_strains(
     search: str | None = None,
     sort_by: str | None = None,
     sort_order: str = "asc",
+    filters=(),
 ) -> list[Strain]:
-    query = select(Strain).where(Strain.user_id == user_id)
+    query = select(Strain).where(Strain.user_id == user_id, *filters)
     if search:
         query = query.where(Strain.name.ilike(f"%{search}%"))
     if sort_by and sort_by in ALLOWED_SORT_FIELDS:
@@ -111,9 +112,9 @@ async def get_strains(
 
 
 async def count_strains(
-    db: AsyncSession, user_id: uuid.UUID, search: str | None = None
+    db: AsyncSession, user_id: uuid.UUID, search: str | None = None, filters=()
 ) -> int:
-    query = select(func.count()).select_from(Strain).where(Strain.user_id == user_id)
+    query = select(func.count()).select_from(Strain).where(Strain.user_id == user_id, *filters)
     if search:
         query = query.where(Strain.name.ilike(f"%{search}%"))
     result = await db.execute(query)

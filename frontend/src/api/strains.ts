@@ -1,8 +1,10 @@
 import { api } from "./client";
 import type { PaginatedResponse, Strain } from "../types";
 
-export function getStrains(skip = 0, limit = 100, search?: string, sortBy?: string, sortOrder?: string) {
-  const params = new URLSearchParams({ skip: String(skip), limit: String(limit) });
+export function getStrains(skip = 0, limit = 100, search?: string, sortBy?: string, sortOrder?: string, filters = "") {
+  const params = new URLSearchParams(filters);
+  params.set("skip",String(skip));
+  params.set("limit",String(limit));
   if (search) params.set("search", search);
   if (sortBy) params.set("sort_by", sortBy);
   if (sortOrder) params.set("sort_order", sortOrder);

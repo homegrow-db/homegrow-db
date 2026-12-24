@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import UniqueConstraint, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import CheckConstraint, UniqueConstraint, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -382,3 +382,66 @@ class CompoundAroma(Base):
     term: Mapped[str] = mapped_column(String(64), primary_key=True)
     scope: Mapped[str]
     source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"))
+
+
+class ChemicalProfile(Base):
+    __tablename__ = "chemical_profiles"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    strain_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("strains.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(default=1)
+
+
+class ProfileRevision(Base):
+    __tablename__ = "chemical_profile_revisions"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "version"),
+        CheckConstraint("(scope='strain_reference' AND sample_ref IS NULL AND lot_ref IS NULL) OR "
+                        "(scope='sample' AND sample_ref IS NOT NULL AND lot_ref IS NULL) OR "
+                        "(scope='material_lot' AND lot_ref IS NOT NULL AND sample_ref IS NULL)"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chemical_profiles.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"), index=True)
+    scope: Mapped[str]
+    sample_ref: Mapped[str | None]
+    lot_ref: Mapped[str | None]
+    original_label: Mapped[str | None]
+    profile_date: Mapped[date | None]
+    matrix: Mapped[str | None]
+    basis: Mapped[str | None]
+    laboratory: Mapped[str | None]
+    report_id: Mapped[str | None]
+    method: Mapped[str | None]
+    context: Mapped[str | None]
+    removed: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    values: Mapped[list["ProfileValue"]] = relationship(order_by="ProfileValue.position",lazy="selectin")
+
+
+class AnalyteDefinition(Base):
+    __tablename__ = "analyte_definitions"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chemical_profile_revisions.id",ondelete="CASCADE"))
+    name: Mapped[str]
+
+
+class ProfileValue(Base):
+    __tablename__ = "profile_values"
+    __table_args__ = (
+        CheckConstraint("(compound_id IS NULL) <> (analyte_id IS NULL)"),
+        UniqueConstraint("revision_id","compound_id"),
+    )
+    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chemical_profile_revisions.id",ondelete="CASCADE"),primary_key=True)
+    position: Mapped[int] = mapped_column(primary_key=True)
+    compound_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("compounds.id"),index=True)
+    analyte_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("analyte_definitions.id",ondelete="CASCADE"))
+    definition: Mapped[AnalyteDefinition | None] = relationship(lazy="joined")
+    result_state: Mapped[str]
+    original_result: Mapped[str | None]
+    value: Mapped[str | None]
+    value_key: Mapped[str | None]
+    unit: Mapped[str | None]
+    lod: Mapped[str | None]
+    loq: Mapped[str | None]
