@@ -82,6 +82,7 @@ export default function Provenance({ strain }: { strain: Strain }) {
     >
       <summary>{t("origin.title")}</summary>
       <p>{t("origin.note")}</p>
+      <Link className="btn btn-secondary graph-link" to={"/lineage/" + strain.id}>{t("graph.title")}</Link>
       {strain.genetic_origin && (
         <p>
           <b>{t("strains.genetic_origin")}</b> {strain.genetic_origin}

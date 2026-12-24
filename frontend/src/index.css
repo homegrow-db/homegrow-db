@@ -1618,3 +1618,36 @@ dialog.modal-overlay::backdrop {
 .origin ol { padding-left: 1.5rem; }
 .origin blockquote { border-left: 3px solid var(--green-500); padding-left: .8rem; white-space: pre-wrap; }
 .origin [role=alert] { color: var(--danger); }
+
+.origin .graph-link { margin: 0 .6rem .5rem 0; }
+.lineage, .lineage * { min-width: 0; overflow-wrap: anywhere; }
+.lineage p { margin: .65rem 0; line-height: 1.5; }
+.lineage summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.lineage button { white-space: normal; }
+.lineage-top, .lineage-links, .lineage-modes, .lineage-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.lineage-top, .lineage-links { justify-content: space-between; margin: .8rem 0; }
+.lineage h2 { font-size: 1.25rem; margin: 0; }
+.lineage-roots, .lineage-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); gap: .8rem; margin: 1rem 0; padding: 0; border: 0; }
+.lineage label { font-weight: 600; font-size: .85rem; }
+.lineage .input { margin-top: .35rem; display: block; width: 100%; }
+.lineage-root, .lineage-edge { display: grid; text-align: left; gap: .3rem; padding: .85rem; background: transparent; color: inherit; border-radius: .65rem; border: 1px solid var(--neutral-200); font: inherit; cursor: pointer; width: 100%; }
+.lineage-root:hover, .lineage-edge:hover { border-color: var(--green-500); }
+.lineage small { font-size: .83rem; line-height: 1.5; }
+.lineage-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(275px, 31%); gap: 1rem; align-items: start; }
+.lineage-frame { position: relative; border-radius: .9rem; overflow: hidden; border: 1px solid var(--neutral-200); background: radial-gradient(#8aa18f40 1px, transparent 1px) 0 0 / 18px 18px; }
+.lineage-canvas { height: clamp(330px,56vh,720px); width: 100%; }
+.lineage-tools { position: absolute; top: .65rem; left: .65rem; z-index: 2; }
+.lineage-tools button { padding: .6rem; }
+.lineage-list { display: grid; gap: .5rem; }
+.lineage .lineage-panel { padding: 1rem; margin: 0; max-height: 72vh; overflow-y: auto; }
+.lineage-evidence { display: grid; gap: .4rem; border-top: 1px solid var(--neutral-200); padding-top: 1rem; }
+.lineage-evidence blockquote { margin: .5rem 0; white-space: pre-wrap; border-left: 3px solid var(--green-500); padding-left: .75rem; }
+.lineage-limit { border-left: 3px solid #bb803c; padding: .45rem .8rem; }
+.lineage-key { font-weight: 600; font-size: .85rem; }
+@media(max-width:950px) {
+  .lineage-body { grid-template-columns: minmax(0,1fr); }
+  .lineage .lineage-panel { max-height: none; }
+  .lineage-canvas { height: 390px; }
+  .lineage-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .lineage-filters label:last-child { grid-column: 1/-1; }
+}

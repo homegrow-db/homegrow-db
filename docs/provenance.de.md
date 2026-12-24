@@ -22,3 +22,17 @@ Die Anwendung prüft alle nicht zurückgezogenen Angaben derselben Hypothese gem
 ## Sicherung
 
 Backup-Version 5 enthält Herkunftsangaben, Bezüge und Prüfverlauf. Beim Einspielen werden interne IDs neu vergeben und Verweise entsprechend zugeordnet. Ein älteres Backup wird abgewiesen, wenn dadurch vorhandene Herkunftsangaben verloren gingen.
+
+## Im Herkunftsgraphen recherchieren
+
+Öffne **Herkunftsgraph** im Menü und suche eine Sorte. Alternativ gelangst du direkt aus **Herkunft und Quellen** am Strain zum passenden Ausschnitt. Bei mehreren Hypothesen wählst du zuerst eine davon aus. Die Ansicht zeigt die aktiven Belege deines Kontos. Zurückgezogene Aussagen oder Quellen bleiben im Archiv einsehbar.
+
+- **Stammbaum** ordnet die genannten Bezüge oberhalb der beschriebenen Sorte an. Die Pfeile zeigen von der genannten Herkunft zur beschriebenen Sorte. Ein Fragezeichen mit gestrichelter Linie steht für ungeprüfte Angaben, ein Haken für geprüfte Dokumentation und ein Ausrufezeichen mit gepunkteter Linie für bestrittene Angaben.
+- **Netzwerk** zeigt dieselben Verbindungen in einer freien Anordnung. Ziehe einen Knoten, um ihn zu verschieben. Ziehe die freie Fläche, um die Ansicht zu verschieben. Die Schaltflächen erlauben Zoomen, Einpassen und Zurücksetzen. Das Layout wird nur für die aktuelle Ansicht verändert.
+- **Liste** enthält alle eingeblendeten Verbindungen als Schaltflächen. Mit Tab und Eingabetaste erreichst du dieselben Belege wie über die Pfeile.
+
+Wähle eine Verbindung, um Originalaussage, Quellenfassung, Rolle und Prüfverlauf zu lesen. Unter **Weitere Angaben zur Sorte** kannst du andere Belege vergleichen, auch aus alternativen Hypothesen. Ein Klick auf eine Sorte öffnet ihre Verbindungen. Über **Als Startpunkt wählen** erkundest du von dort aus weitere Bezüge.
+
+Die Tiefe zählt Verbindungen in beiden Richtungen. Startwert ist eine Ebene, maximal sind fünf möglich. **Weitere Verbindungen laden** ergänzt den aktuellen Ausschnitt um bis zu 60 Verbindungen. Bei 500 endet das Nachladen für diesen Ausschnitt. Filter für Bezugsart, Prüfstatus und Quelle wirken auf bereits geladene Verbindungen. Ein unbekannter Bezug ist eine dokumentierte Lücke. Ausgeblendete und noch nicht geladene Verbindungen werden separat gekennzeichnet.
+
+Der Graph verwendet ausschließlich dokumentierte Sortenherkunft. Ein gemeinsamer Stoff, ein ähnlicher Name oder räumliche Nähe im Netzwerk sagen nichts über eine Verwandtschaft aus.

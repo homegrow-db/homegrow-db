@@ -47,3 +47,38 @@ export const provenance = (id: string) => {
     review: (key: string, data: Review) => api.post<Origin>(path + "/" + key + "/review", data),
   };
 };
+
+export interface GraphNode {
+  id: string;
+  name: string | null;
+  kind: "strain" | "unknown" | "external";
+}
+export interface GraphEdge {
+  id: string;
+  parent: string;
+  child: string;
+  origin_id: string;
+  role: string | null;
+  source_id: string;
+  source_title: string;
+  source_kind: string;
+  status: "reviewed" | "disputed" | "unreviewed";
+}
+export interface GraphPage {
+  hypotheses: string[];
+  hypothesis: string | null;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  truncated: boolean;
+  boundary: boolean;
+  capped: boolean;
+  next_cursor: number | null;
+}
+export function graphPage(root: string, hypothesis: string, depth: number, cursor = 0) {
+  const params = new URLSearchParams({ depth: String(depth), cursor: String(cursor) });
+  if (hypothesis) params.set("hypothesis", hypothesis);
+  return api.get<GraphPage>("/strains/" + root + "/provenance/graph?" + params);
+}
+export function originDetail(edge: GraphEdge) {
+  return api.get<Origin>("/strains/" + edge.child + "/provenance/details/" + edge.origin_id);
+}

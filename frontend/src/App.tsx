@@ -1,3 +1,4 @@
+import {lazy,Suspense} from "react";
 import CompoundCatalog from "./pages/CompoundCatalog";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,8 @@ import Grows from "./pages/Grows";
 import GrowDetail from "./pages/GrowDetail";
 import Profile from "./pages/Profile";
 import { type ReactNode } from "react";
+
+const ProvenanceExplorer = lazy(() => import("./pages/ProvenanceExplorer"));
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -40,6 +43,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="lineage/:id?" element={<Suspense fallback={null}><ProvenanceExplorer /></Suspense>} />
         <Route path="terpenes/:id?" element={<CompoundCatalog />} />
         <Route path="library" element={<Sources />} />
         <Route path="library/:id" element={<SourceDetail />} />

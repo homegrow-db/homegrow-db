@@ -94,6 +94,38 @@ process.chdir(path.resolve(__dirname, "../.."));
           .getByText(/Demo conflict/)
           .waitFor();
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await el(".graph-link").click();
+        await el(".lineage-canvas canvas").first().waitFor();
+        const canvas = el(".lineage-canvas");
+        await canvas.scrollIntoViewIfNeeded();
+        await p.waitForFunction(
+          () => document.querySelector(".lineage-canvas")?._cyreg?.cy?.edges().length === 1,
+        );
+        const point = await canvas.evaluate((node) => node._cyreg.cy.edges().first().renderedMidpoint());
+        await canvas.click({ position: point });
+        await el(".lineage-evidence blockquote").getByText("Correction").waitFor();
+        await el(".lineage-panel > button").click();
+        await el(".lineage-modes button").nth(1).click();
+        await el(".lineage-tools button").first().click();
+        await el(".lineage-tools button").last().click();
+        await el(".lineage-filters [name=status]").selectOption("reviewed");
+        await el(".lineage-edge").waitFor({ state: "detached" });
+        await el(".lineage-filters [name=status]").selectOption("disputed");
+        await el(".lineage-modes button").last().click();
+        await el(".lineage-list .lineage-edge").first().press("Enter");
+        await el(".lineage-evidence blockquote").getByText("Correction").waitFor();
+        await el(".lineage-evidence summary").first().click();
+        await el(".lineage-evidence")
+          .getByText(/Demo conflict/)
+          .waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await el(".lineage-evidence a").first().click();
+        await el(".statement-card").first().waitFor();
+        await p.goto("http://test/lineage");
+        await el(".lineage-root").first().click();
+        await el(".lineage-canvas canvas").first().waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await p.goto("http://test/strains/" + id);
         await el(".source-links select option").nth(1).waitFor({ state: "attached" });
         await el(".source-links select").selectOption({ index: 1 });
         await el(".source-links button[type=submit]").click();
