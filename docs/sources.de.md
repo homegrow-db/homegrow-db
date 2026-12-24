@@ -28,3 +28,5 @@ Lokale Tests mit synthetischen Daten:
 - Der bestehende MCP-Adapter wurde mit dem Python-Paket `mcp==1.30.0` geprüft. Mit `2.4.1` fehlt dem Server beim Import die Methode `list_tools`. Die Versionsangabe des separaten MCP-Projekts ist nach oben offen.
 
 Version 4 sichert zusätzlich die thematische Einordnung von Aussagen und zurückgezogene Quellen. Wie diese Angaben in der Suche verwendet werden, erklärt [Evidenzkarten und Fragensuche](evidence.de.md).
+
+Unter [Sortenherkunft dokumentieren](provenance.de.md) erfährst du, wie du Originalaussagen mit einer Sorte verbindest und alternative Angaben getrennt prüfst.

@@ -24,7 +24,8 @@ from app.crud import (
 )
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import User
+from app.models import User, Origin, OriginSlot
+from sqlalchemy import select
 from app.profile_schemas import Basis, Number, Scope, State, Unit
 from app.schemas import (
     GrowImageResponse,
@@ -156,6 +157,10 @@ async def delete_strain_by_id(
     strain = await get_strain(db, strain_id=strain_id, user_id=current_user.id)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
+    if await db.scalar(select(Origin.id).where(Origin.strain_id == strain_id).limit(1)) or await db.scalar(
+        select(OriginSlot.id).where(OriginSlot.strain_id == strain_id).limit(1)
+    ):
+        raise HTTPException(409, "Strain referenced by provenance")
     await delete_strain(db, strain)
 
 

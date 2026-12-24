@@ -13,6 +13,8 @@ from app.models import (
     AuditEvent,
     ChemicalProfile,
     ClaimTag,
+    Origin,
+    OriginSlot,
     Source,
     SourceVersion,
     SourceWithdrawal,
@@ -20,6 +22,7 @@ from app.models import (
     StrainAssertion,
 )
 from app.profile_schemas import ProfileRead
+from app.services import provenance
 from app.services.assertions import assertion_query, assertion_read
 from app.services.chemical_profiles import insert_revision
 from app.services.chemical_profiles import query as profile_query
@@ -47,6 +50,7 @@ class Archive(Input):
     links: list[Assignment]
     events: list[Event]
     profiles: list[ProfileRead]
+    origins: list[provenance.Record]
 
 
 async def export_sources(db, user):
@@ -73,6 +77,7 @@ async def export_sources(db, user):
         )
     )
     return Archive(
+        origins=[provenance.record(row) for row in await db.execute(provenance.query(user))],
         profiles=profiles,
         sources=sources,
         assertions=statements,
@@ -97,6 +102,10 @@ def validate_archive(payload):
         if "profiles" in references:
             raise ValueError("Unexpected profile section")
         references = {**references, "profiles": []}
+    if payload["version"] < 5:
+        if references.get("origins"):
+            raise ValueError("Unexpected provenance")
+        references = {**references, "origins": []}
     archive = Archive.model_validate(references)
     sources = groups(archive.sources)
     statements = groups(archive.assertions)
@@ -115,6 +124,27 @@ def validate_archive(payload):
                 "user_assertion",
             ):
                 raise ValueError("Invalid tagged source")
+    edges = defaultdict(list)
+    keys = set()
+    for o in archive.origins:
+        if (
+            o.id in keys
+            or o.strain_id not in strains
+            or o.assertion_version > len(statements.get(o.assertion_id, []))
+        ):
+            raise ValueError("Invalid origin")
+        keys.add(o.id)
+        for i, r in enumerate(o.reviews, 1):
+            if r.expected_version != i or (r.decision == "withdrawn" and i != len(o.reviews)):
+                raise ValueError("Invalid review history")
+        for slot in o.parents:
+            if slot.id in keys or (slot.strain_id and slot.strain_id not in strains):
+                raise ValueError("Invalid parent")
+            keys.add(slot.id)
+            if not o.withdrawn:
+                edges[o.hypothesis].append((o.strain_id, slot.strain_id))
+    for group in edges.values():
+        provenance.validate_graph(group)
     profiles = groups(archive.profiles)
     for versions in profiles.values():
         for v in versions:
@@ -176,13 +206,16 @@ async def restore_sources(db, user, archive, strain_map):
                 )
             )
     await db.flush()
+    assertion_versions = {}
     for key, versions in groups(archive.assertions).items():
         statements[key] = uuid4()
         db.add(Assertion(id=statements[key], user_id=user.id, version=len(versions)))
         await db.flush()
         for v in versions:
+            assertion_versions[key, v.version] = uuid4()
             db.add(
                 AssertionVersion(
+                    id=assertion_versions[key, v.version],
                     assertion_id=statements[key],
                     tag=ClaimTag(effect=v.effect, polarity=v.polarity) if v.effect else None,
                     version=v.version,
@@ -192,6 +225,30 @@ async def restore_sources(db, user, archive, strain_map):
                     created_at=v.created_at,
                 )
             )
+    await db.flush()
+    for o in archive.origins:
+        db.add(
+            Origin(
+                user_id=user.id,
+                strain_id=strain_map[str(o.strain_id)],
+                revision_id=assertion_versions[o.assertion_id, o.assertion_version],
+                created_at=o.created_at,
+                hypothesis=o.hypothesis,
+                comment=o.comment,
+                period=o.period,
+                withdrawn=o.withdrawn,
+                reviews=[r.model_dump(mode="json") for r in o.reviews],
+                parents=[
+                    OriginSlot(
+                        position=i,
+                        strain_id=strain_map[str(slot.strain_id)] if slot.strain_id else None,
+                        external=slot.external,
+                        role=slot.role,
+                    )
+                    for i, slot in enumerate(o.parents)
+                ],
+            )
+        )
     for link in archive.links:
         db.add(
             StrainAssertion(
@@ -228,6 +285,7 @@ async def restore_sources(db, user, archive, strain_map):
         )
     await db.flush()
     return {
+        "origins": len(archive.origins),
         "chemical_profiles": len(profiles),
         "sources": len(sources),
         "assertions": len(statements),

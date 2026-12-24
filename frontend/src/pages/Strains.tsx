@@ -141,7 +141,7 @@ export default function Strains() {
       await deleteStrain(deleteTarget);
       await load(search, sortBy, sortOrder);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      setError(e instanceof Error && e.message === "Strain referenced by provenance" ? t("origin.protected") : t("common.error"));
     } finally {
       setDeleteTarget(null);
     }

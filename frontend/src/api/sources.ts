@@ -40,9 +40,10 @@ export const references = {
     if (visibility !== source.visibility) throw new Error("Visibility is immutable");
     return api.patch<Source>(`/sources/${source.id}`, { ...fields, expected_version: source.version });
   },
-  statements: async (sourceId?: string) => {
+  statements: async (sourceId?: string, activeOnly = false) => {
     const items: Statement[] = [];
     const params = new URLSearchParams({ limit: "500" });
+    if (activeOnly) params.set("active_only", "true");
     if (sourceId) params.set("source_id", sourceId);
     for (;;) {
       params.set("skip", String(items.length));

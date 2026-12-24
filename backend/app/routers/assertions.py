@@ -24,11 +24,14 @@ async def assertions(
     db: DB,
     user: Actor,
     source_id: UUID | None = None,
+    active_only: bool = False,
     q: str = Query("", max_length=300),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
 ) -> PaginatedResponse[AssertionRead]:
     query = assertion_query(user)
+    if active_only:
+        query = query.where(~Source.withdrawal.has())
     if source_id:
         await source_row(db, user, source_id)
         query = query.where(Source.id == source_id)

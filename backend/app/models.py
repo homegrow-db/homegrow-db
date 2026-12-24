@@ -486,3 +486,32 @@ class EvidenceRecord(Base):
     translation: Mapped[dict | None] = mapped_column(JSON)
     secondary: Mapped[bool] = mapped_column(default=False)
     context_only: Mapped[bool] = mapped_column(default=False)
+
+
+class Origin(Base):
+    __tablename__ = "origins"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    strain_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("strains.id"), index=True)
+    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assertion_versions.id"), index=True)
+    hypothesis: Mapped[str] = mapped_column(index=True)
+    period: Mapped[str | None]
+    comment: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    reviews: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    withdrawn: Mapped[bool] = mapped_column(default=False)
+    parents: Mapped[list["OriginSlot"]] = relationship(lazy="selectin", order_by="OriginSlot.position")
+
+
+class OriginSlot(Base):
+    __tablename__ = "origin_slots"
+    __table_args__ = (
+        UniqueConstraint("origin_id", "position"),
+        CheckConstraint("strain_id IS NULL OR external IS NULL"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    origin_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("origins.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int]
+    strain_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("strains.id"), index=True)
+    external: Mapped[str | None]
+    role: Mapped[str | None]

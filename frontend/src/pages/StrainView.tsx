@@ -1,3 +1,4 @@
+import Provenance from "../components/Provenance";
 import ChemicalProfiles from "../components/ChemicalProfiles";
 import StrainSources from "../components/StrainSources";
 import { MarkdownText } from "../components/MarkdownEditor";
@@ -167,6 +168,7 @@ export default function StrainView() {
         </div>
       </div>
 
+      <Provenance key={"origin-"+strain.id} strain={strain} />
       <ChemicalProfiles key={"profiles-"+strain.id} id={strain.id} />
       <StrainSources key={strain.id} id={strain.id} />
       {lightboxOpen && (

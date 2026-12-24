@@ -1604,3 +1604,17 @@ dialog.modal-overlay::backdrop {
 .research p, .study-card p { margin: .55rem 0; line-height: 1.5; }
 .study-card { border: 1px solid var(--neutral-200); border-left: 4px solid var(--green-500); padding: 1rem; margin: .75rem 0; border-radius: .6rem; font-size: .9rem; }
 .study-card small { display: block; margin-top: .5rem; }
+
+.origin { margin: 1rem 0; min-width: 0; overflow-wrap: anywhere; }
+.origin summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.origin > summary { font-size: 1.1rem; }
+.origin fieldset, .origin-slot { display: grid; min-width: 0; gap: .75rem; border: 0; padding: .8rem 0; }
+.origin-slot { padding: .9rem; border: 1px solid var(--neutral-200); border-radius: .6rem; }
+.origin label { min-width: 0; font-size: .9rem; }
+.origin .input, .origin .textarea { display: block; width: 100%; margin-top: .3rem; }
+.origin button { justify-self: start; white-space: normal; }
+.origin article { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--neutral-200); }
+.origin p, .origin ol, .origin blockquote { margin: .7rem 0; line-height: 1.5; }
+.origin ol { padding-left: 1.5rem; }
+.origin blockquote { border-left: 3px solid var(--green-500); padding-left: .8rem; white-space: pre-wrap; }
+.origin [role=alert] { color: var(--danger); }

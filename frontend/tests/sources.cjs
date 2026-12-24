@@ -71,6 +71,29 @@ process.chdir(path.resolve(__dirname, "../.."));
         await el(".statement-card summary").first().click();
         await p.getByText("Original note", { exact: true }).first().waitFor();
         await p.goto("http://test/strains/" + id);
+        await el(".origin > summary").click();
+        await el(".origin > button").first().click();
+        await el(".origin select[name=assertion]").selectOption({ index: 1 });
+        await el(".origin select[name=parent]").selectOption("external");
+        await el(".origin input[name=external]").fill("Archive Demo");
+        await el(".origin-create button[type=submit]").click();
+        await el(".origin article")
+          .getByText(/Archive Demo/)
+          .waitFor();
+        await p.reload();
+        await el(".origin > summary").click();
+        await el(".origin article")
+          .getByText(/Archive Demo/)
+          .waitFor();
+        await el(".origin article summary").click();
+        await el(".origin select[name=decision]").selectOption("disputed");
+        await el(".origin input[name=scope]").fill("Document");
+        await el(".origin textarea[name=reason]").fill("Demo conflict");
+        await el(".origin article button[type=submit]").click();
+        await el(".origin article")
+          .getByText(/Demo conflict/)
+          .waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await el(".source-links select option").nth(1).waitFor({ state: "attached" });
         await el(".source-links select").selectOption({ index: 1 });
         await el(".source-links button[type=submit]").click();

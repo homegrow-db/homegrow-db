@@ -14,6 +14,7 @@ from app.config import settings
 from app.services.source_backup import export_sources, restore_sources, validate_archive
 from app.models import (
     ChemicalProfile,
+    Origin,
     Compound,
     Assertion,
     AuditEvent,
@@ -30,7 +31,7 @@ from app.models import (
 )
 
 BACKUP_FORMAT = "homegrow-db-backup"
-BACKUP_VERSION = 4
+BACKUP_VERSION = 5
 
 _MODELS_BY_KEY = {
     "strains": Strain,
@@ -42,7 +43,7 @@ _MODELS_BY_KEY = {
     "grow_images": GrowImage,
 }
 
-_DELETE_ORDER = [ChemicalProfile, StrainAssertion, Assertion, Source, AuditEvent, GrowImage, GrowHarvest, GrowEvent, GrowWeek, Grow, Seed, Strain]
+_DELETE_ORDER = [Origin, ChemicalProfile, StrainAssertion, Assertion, Source, AuditEvent, GrowImage, GrowHarvest, GrowEvent, GrowWeek, Grow, Seed, Strain]
 
 _FK_TARGETS = {
     "strain_id": "strains",
@@ -196,7 +197,7 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
 
     if payload.get("format") != BACKUP_FORMAT:
         raise BackupValidationError("Die Datei ist kein Homegrow-DB-Backup.")
-    if payload.get("version") not in (1, 2, 3, BACKUP_VERSION):
+    if payload.get("version") not in (1, 2, 3, 4, BACKUP_VERSION):
         raise BackupValidationError(f"Nicht unterstützte Backup-Version: {payload.get('version')}")
 
     image_data: dict[str, bytes] = {}
@@ -214,6 +215,8 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
         raise BackupValidationError("Legacy backup would discard existing assertions")
     if payload["version"] < 3 and await db.scalar(select(ChemicalProfile.id).where(ChemicalProfile.user_id == user.id).limit(1)):
         raise BackupValidationError("Legacy backup would discard profiles")
+    if payload["version"] < 5 and await db.scalar(select(Origin.id).where(Origin.user_id == user.id).limit(1)):
+        raise BackupValidationError("Legacy backup would discard provenance")
     if archive:
         ids = {v.compound_id for p in archive.profiles for v in p.values if v.compound_id}
         if ids and set(await db.scalars(select(Compound.id).where(Compound.id.in_(ids)))) != ids:
