@@ -30,7 +30,7 @@ from app.models import (
 )
 
 BACKUP_FORMAT = "homegrow-db-backup"
-BACKUP_VERSION = 3
+BACKUP_VERSION = 4
 
 _MODELS_BY_KEY = {
     "strains": Strain,
@@ -196,7 +196,7 @@ async def restore_backup(db: AsyncSession, user: User, zip_bytes: bytes) -> dict
 
     if payload.get("format") != BACKUP_FORMAT:
         raise BackupValidationError("Die Datei ist kein Homegrow-DB-Backup.")
-    if payload.get("version") not in (1, 2, BACKUP_VERSION):
+    if payload.get("version") not in (1, 2, 3, BACKUP_VERSION):
         raise BackupValidationError(f"Nicht unterstützte Backup-Version: {payload.get('version')}")
 
     image_data: dict[str, bytes] = {}

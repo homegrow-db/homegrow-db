@@ -1,3 +1,4 @@
+import CompoundEvidencePanel from "../components/CompoundEvidencePanel";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -83,7 +84,11 @@ function Details({ row }: { row: CompoundDetail }) {
       </section>
       <section>
         <h3>{t("catalog.research")}</h3>
-        <p>{t("catalog.noEffects")}</p>
+        {row.reference.id ? (
+          <CompoundEvidencePanel key={row.id} id={row.id} />
+        ) : (
+          <p>{t("catalog.noEffects")}</p>
+        )}
       </section>
       <section>
         <h3>{t("catalog.occurrence")}</h3>

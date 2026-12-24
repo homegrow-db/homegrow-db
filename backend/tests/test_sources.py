@@ -92,7 +92,7 @@ async def test_history_links_and_backup(actors, session):
     await session.commit()
     data = await build_backup(session, users[0])
     payload = json.loads(zipfile.ZipFile(io.BytesIO(data)).read("backup.json"))
-    assert payload["version"] == 3
+    assert payload["version"] == 4
     await restore_backup(session, users[0], data)
     new = (await call(0, "GET", "/strains"))["items"][0]
     link = "/strains/" + new["id"] + "/assertions"

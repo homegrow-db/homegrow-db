@@ -64,7 +64,7 @@ export const profiles = {
       sources.push(...page.items);
       if (!page.items.length || sources.length >= page.total) break;
     }
-    return { sources, catalog: (await compounds.list("", "", "", "")).items };
+    return { sources: sources.filter(s => !s.withdrawn_at), catalog: (await compounds.list("", "", "", "")).items };
   },
   list: (id: string) => api.get<Profile[]>(path(id)),
   history: (p: Profile) => api.get<Profile[]>(path(p.strain_id) + "/" + p.id + "/history"),

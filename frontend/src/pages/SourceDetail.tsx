@@ -1,3 +1,4 @@
+import { api } from "../api/client";
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -57,6 +58,11 @@ function StatementCard({
     return (
       <div className="citation" key={a.version}>
         <p>{a.raw_statement}</p>
+        {a.effect && (
+          <small>
+            {t("research." + a.effect)} · {t("research." + a.polarity)}
+          </small>
+        )}
         <small>
           {t("refs.unreviewed")} · v{a.version} · {new Date(a.created_at + "Z").toLocaleString()}
         </small>
@@ -69,7 +75,11 @@ function StatementCard({
   return (
     <article className="statement-card">
       {show(item)}
-      <button className="btn btn-secondary btn-sm statement-edit" onClick={() => setEditing(!editing)}>
+      <button
+        disabled={!!source.withdrawn_at}
+        className="btn btn-secondary btn-sm statement-edit"
+        onClick={() => setEditing(!editing)}
+      >
         {t(editing ? "refs.cancel" : "refs.correct")}
       </button>
       {editing && <AssertionEditor source={source} current={item} saved={saved} />}
@@ -133,7 +143,7 @@ export default function SourceDetail() {
             <section className="form-card">
               <h2>{t("refs.reference")}</h2>
               <Citation item={source} />
-              {(source.visibility === "private" || user?.is_superuser) && (
+              {!source.withdrawn_at && (source.visibility === "private" || user?.is_superuser) && (
                 <button className="btn btn-secondary btn-sm" onClick={() => setEditing(!editing)}>
                   {t(editing ? "refs.cancel" : "refs.correct")}
                 </button>
@@ -147,6 +157,29 @@ export default function SourceDetail() {
                   }}
                 />
               )}
+              {source.withdrawn_at ? (
+                <p>{t("research.withdrawn")}</p>
+              ) : (
+                (source.visibility === "private" || user?.is_superuser) && (
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={async () => {
+                      if (!confirm(t("research.confirm"))) return;
+                      try {
+                        await api.post("/sources/" + source.id + "/withdraw", {
+                          expected_version: source.version,
+                        });
+                        setEditing(false);
+                        setHistory(await references.history(source.id));
+                      } catch {
+                        setError(true);
+                      }
+                    }}
+                  >
+                    {t("research.withdraw")}
+                  </button>
+                )
+              )}
               {history.length > 1 && (
                 <details>
                   <summary>{t("refs.history")}</summary>
@@ -159,7 +192,7 @@ export default function SourceDetail() {
             <section className="form-card">
               <h2>{t("refs.statements")}</h2>
               <p>{t("refs.hint")}</p>
-              <AssertionEditor source={source} saved={saved} />
+              {!source.withdrawn_at && <AssertionEditor source={source} saved={saved} />}
               {items.map((a) => (
                 <StatementCard key={a.id + ":" + a.version} item={a} source={source} saved={saved} />
               ))}

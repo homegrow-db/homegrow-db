@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models import (
     Assertion,
     AssertionVersion,
+    ClaimTag,
     Source,
     SourceVersion,
     Strain,
@@ -31,6 +32,8 @@ def assertion_read(row):
         id=obj.id,
         version=revision.version,
         created_at=revision.created_at,
+        effect=revision.tag.effect if revision.tag else None,
+        polarity=revision.tag.polarity if revision.tag else None,
         raw_statement=revision.raw_statement,
         locator=revision.locator,
         review_status=revision.review_status,
@@ -49,7 +52,11 @@ async def write_assertion(db, user, data, key=None):
         row = await assertion_row(db, user, key)
         expected = data.expected_version
         data = merge(AssertionCreate, assertion_read(row), data)
-    _, source = await source_row(db, user, data.source_id, data.source_version)
+    owner, source = await source_row(db, user, data.source_id, data.source_version)
+    if owner.withdrawal:
+        raise HTTPException(422, "Withdrawn source")
+    if data.effect and source.source_type not in ("manufacturer", "user_assertion"):
+        raise HTTPException(422, "Only active manufacturer or personal statements may be tagged")
     if key is None:
         obj = Assertion(user_id=user.id)
         db.add(obj)
@@ -59,6 +66,7 @@ async def write_assertion(db, user, data, key=None):
         await advance(db, obj, expected)
     revision = AssertionVersion(
         assertion_id=obj.id,
+        tag=ClaimTag(effect=data.effect, polarity=data.polarity) if data.effect else None,
         version=obj.version,
         source_version_id=source.id,
         raw_statement=data.raw_statement,

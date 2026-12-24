@@ -26,3 +26,5 @@ Lokale Tests mit synthetischen Daten:
 - Im Backend mit aktivierter Projektumgebung `python -m pytest -q tests/test_sources.py tests/test_source_migration.py` ausführen.
 - Im Frontend nach `npm ci` mit `npm run test:sources` den Build und die Browserpfade ausführen. Standardmäßig werden ein lokal installiertes Chrome und `backend/.venv/bin/python` verwendet. Bei Bedarf `CHROME_CHANNEL` und `PYTHON` setzen. Der Test verbindet Chrome über eine lokale Prozessleitung mit FastAPI und einer SQLite-In-Memory-Datenbank. Er benötigt keine laufende Installation.
 - Der bestehende MCP-Adapter wurde mit dem Python-Paket `mcp==1.30.0` geprüft. Mit `2.4.1` fehlt dem Server beim Import die Methode `list_tools`. Die Versionsangabe des separaten MCP-Projekts ist nach oben offen.
+
+Version 4 sichert zusätzlich die thematische Einordnung von Aussagen und zurückgezogene Quellen. Wie diese Angaben in der Suche verwendet werden, erklärt [Evidenzkarten und Fragensuche](evidence.de.md).

@@ -12,8 +12,10 @@ from app.models import (
     AssertionVersion,
     AuditEvent,
     ChemicalProfile,
+    ClaimTag,
     Source,
     SourceVersion,
+    SourceWithdrawal,
     Strain,
     StrainAssertion,
 )
@@ -100,7 +102,7 @@ def validate_archive(payload):
     statements = groups(archive.assertions)
     strains = {UUID(s["id"]) for s in payload["strains"]}
     for versions in sources.values():
-        if len({s.visibility for s in versions}) != 1:
+        if len({(s.visibility, s.withdrawn_at) for s in versions}) != 1:
             raise ValueError("Mixed visibility")
     for versions in statements.values():
         if len({a.source_id for a in versions}) != 1:
@@ -108,6 +110,11 @@ def validate_archive(payload):
         for a in versions:
             if not 1 <= a.source_version <= len(sources.get(a.source_id, [])):
                 raise ValueError("Missing version")
+            if a.effect and sources[a.source_id][a.source_version - 1].source_type not in (
+                "manufacturer",
+                "user_assertion",
+            ):
+                raise ValueError("Invalid tagged source")
     profiles = groups(archive.profiles)
     for versions in profiles.values():
         for v in versions:
@@ -142,7 +149,12 @@ async def restore_sources(db, user, archive, strain_map):
         if versions[0].visibility == "public":
             query = source_query(user).where(Source.id == key, Source.user_id.is_(None))
             existing = {v.version: (source_read((s, v)), v.id) for s, v in await db.execute(query)}
-            if all(v.version in existing and existing[v.version][0] == v for v in versions):
+            if all(
+                v.version in existing
+                and (not v.withdrawn_at or existing[v.version][0].withdrawn_at)
+                and existing[v.version][0].model_copy(update={"withdrawn_at": v.withdrawn_at}) == v
+                for v in versions
+            ):
                 sources[key] = key
                 for v in versions:
                     revisions[key, v.version] = existing[v.version][1]
@@ -150,9 +162,11 @@ async def restore_sources(db, user, archive, strain_map):
         sources[key] = uuid4()
         db.add(Source(id=sources[key], user_id=user.id, version=len(versions)))
         await db.flush()
+        if versions[0].withdrawn_at:
+            db.add(SourceWithdrawal(source_id=sources[key], withdrawn_at=versions[0].withdrawn_at))
         for v in versions:
             revisions[key, v.version] = uuid4()
-            data = v.model_dump(exclude={"id", "visibility", "url"})
+            data = v.model_dump(exclude={"id", "visibility", "url", "withdrawn_at"})
             db.add(
                 SourceVersion(
                     id=revisions[key, v.version],
@@ -170,6 +184,7 @@ async def restore_sources(db, user, archive, strain_map):
             db.add(
                 AssertionVersion(
                     assertion_id=statements[key],
+                    tag=ClaimTag(effect=v.effect, polarity=v.polarity) if v.effect else None,
                     version=v.version,
                     source_version_id=revisions[v.source_id, v.source_version],
                     raw_statement=v.raw_statement,

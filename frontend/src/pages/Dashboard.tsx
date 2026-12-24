@@ -1,3 +1,4 @@
+import ResearchSearch from "../components/ResearchSearch";
 import SearchBar from "../components/SearchBar";
 import { Dna, Leaf, Sprout } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -148,6 +149,7 @@ export default function Dashboard() {
         )}
       </div>
 
+      <ResearchSearch />
       <div className="stats-grid">
         <Link to="/strains" className="stat-card" style={{ textDecoration: "none", color: "inherit" }}>
           <div className="stat-card-icon green"><Dna size={22} aria-hidden="true" /></div>

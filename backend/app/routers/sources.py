@@ -2,11 +2,12 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import Source, SourceVersion, User
+from app.models import Source, SourceVersion, SourceWithdrawal, User
 from app.schemas import PaginatedResponse
 from app.services.sources import (
     page,
@@ -15,7 +16,12 @@ from app.services.sources import (
     source_row,
     write_source,
 )
-from app.source_schemas import SourceCreate, SourcePatch, SourceRead
+from app.source_schemas import Input, SourceCreate, SourcePatch, SourceRead, Version
+
+
+class Approval(Input):
+    expected_version: Version
+
 
 DB = Annotated[AsyncSession, Depends(get_db)]
 Actor = Annotated[User, Depends(get_current_user)]
@@ -64,3 +70,17 @@ async def history(key: UUID, db: DB, user: Actor) -> list[SourceRead]:
     if not result:
         raise HTTPException(404, "Not found")
     return result
+
+
+@router.post("/{key}/withdraw", status_code=204)
+async def withdraw(key: UUID, data: Approval, db: DB, user: Actor):
+    obj, _ = await source_row(db, user, key)
+    if obj.user_id is None and not user.is_superuser:
+        raise HTTPException(403, "Curators only")
+    if obj.version != data.expected_version or obj.withdrawal:
+        raise HTTPException(409, "Version conflict")
+    obj.withdrawal = SourceWithdrawal(actor_id=user.id)
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        raise HTTPException(409, "Version conflict") from exc

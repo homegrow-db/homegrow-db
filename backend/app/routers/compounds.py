@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -15,10 +16,20 @@ from app.compound_schemas import (
     Specificity,
 )
 from app.dependencies import get_current_superuser
-from app.models import Compound, CompoundAroma, Source, SourceVersion, User
+from app.models import (
+    Compound,
+    CompoundAroma,
+    EvidenceRecord,
+    Source,
+    SourceVersion,
+    User,
+)
 from app.routers.sources import DB, Actor
 from app.schemas import PaginatedResponse
+from app.services import evidence as ev
 from app.services.compound_catalog import CANDIDATE, approve, normalize
+from app.services.sources import source_row
+from app.source_schemas import Effect
 
 Admin = Annotated[User, Depends(get_current_superuser)]
 router = APIRouter(prefix="/compounds", tags=["Compounds"])
@@ -107,3 +118,54 @@ async def detail(compound_id: UUID, db: DB, user: Actor) -> CompoundDetail:
     return CompoundDetail(
         **CompoundRead.model_validate(compound).model_dump(), reference=reference(source), aroma=aroma
     )
+
+
+@router.get("/{compound_id}/evidence")
+async def evidence_cards(
+    compound_id: UUID, db: DB, user: Actor, effect: Effect | None = None, study_type: ev.Study | None = None
+) -> list[ev.Card]:
+    await ev.compound(db, compound_id)
+    stmt = ev.active().where(EvidenceRecord.compound_id == compound_id)
+    if effect:
+        stmt = stmt.where(EvidenceRecord.effect == effect)
+    if study_type:
+        stmt = stmt.where(EvidenceRecord.study_type == study_type)
+    return [
+        ev.card(r) for r in await db.execute(stmt.order_by(EvidenceRecord.reviewed_at, EvidenceRecord.id))
+    ]
+
+
+@router.get("/{compound_id}/evidence/review")
+async def evidence_review(compound_id: UUID, db: DB, admin: Admin) -> ev.Preview:
+    c = await ev.compound(db, compound_id)
+    published = await db.scalar(
+        select(EvidenceRecord.id).where(EvidenceRecord.release_key.like(f"{ev.RELEASE}/{c.slug}/%"))
+    )
+    return ev.Preview(version=ev.RELEASE, items=[] if published else ev.START.get(c.slug, []))
+
+
+@router.post("/{compound_id}/evidence/approve", status_code=204)
+async def approve_evidence(compound_id: UUID, data: Approval, db: DB, admin: Admin):
+    await ev.approve(db, admin, await ev.compound(db, compound_id), data.version)
+
+
+@router.post("/{compound_id}/evidence", status_code=201)
+async def add_evidence(compound_id: UUID, data: ev.Submission, db: DB, admin: Admin) -> ev.Card:
+    c = await ev.compound(db, compound_id)
+    owner, revision = await source_row(db, admin, data.source_id, data.source_version)
+    if owner.user_id or owner.withdrawal or revision.source_type != "literature" or not revision.url:
+        raise HTTPException(422, "Active public literature required")
+    return await ev.save(db, admin, c, data, revision)
+
+
+@router.delete("/{compound_id}/evidence/{record_id}", status_code=204)
+async def withdraw_evidence(compound_id: UUID, record_id: UUID, db: DB, admin: Admin):
+    row = (
+        await db.execute(
+            ev.active().where(EvidenceRecord.id == record_id, EvidenceRecord.compound_id == compound_id)
+        )
+    ).first()
+    if not row:
+        raise HTTPException(404, "Not found")
+    row[0].withdrawn_at = datetime.utcnow()
+    await db.flush()

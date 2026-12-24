@@ -32,6 +32,7 @@ def source_read(row):
     source, revision = row
     return SourceRead(
         id=source.id,
+        withdrawn_at=source.withdrawal.withdrawn_at if source.withdrawal else None,
         version=revision.version,
         created_at=revision.created_at,
         visibility="public" if source.user_id is None else "private",
@@ -46,9 +47,7 @@ async def page(db, query, render, skip, limit):
 
 
 def audit(db, user, action, key, version, strain_id=None):
-    db.add(
-        AuditEvent(user_id=user.id, action=action, object_id=key, version=version, strain_id=strain_id)
-    )
+    db.add(AuditEvent(user_id=user.id, action=action, object_id=key, version=version, strain_id=strain_id))
 
 
 async def advance(db, obj, expected):
@@ -76,7 +75,7 @@ def merge(schema, current, patch):
 
 async def write_source(db, user, data, key=None):
     if key is None:
-        obj = Source(user_id=user.id if data.visibility == "private" else None)
+        obj = Source(withdrawal=None, user_id=user.id if data.visibility == "private" else None)
         if obj.user_id is None and not user.is_superuser:
             raise HTTPException(403, "Curators only")
         db.add(obj)
@@ -86,6 +85,8 @@ async def write_source(db, user, data, key=None):
         obj = row[0]
         if obj.user_id is None and not user.is_superuser:
             raise HTTPException(403, "Curators only")
+        if obj.withdrawal:
+            raise HTTPException(409, "Withdrawn source")
         expected = data.expected_version
         data = merge(SourceCreate, source_read(row), data)
         await advance(db, obj, expected)

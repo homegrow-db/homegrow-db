@@ -110,7 +110,9 @@ async def write(db, user, strain_id, data=None, key=None, expected=None):
         head = row[0]
         if removed:
             data = read(row)
-    _, source = await source_row(db, user, data.source_id, data.source_version)
+    owner, source = await source_row(db, user, data.source_id, data.source_version)
+    if owner.withdrawal and not removed:
+        raise HTTPException(422, "Withdrawn source")
     try:
         data.check_source(source.source_type)
     except ValueError as exc:
@@ -164,7 +166,7 @@ async def filter_strains(
         (ids, scope, source_kind, source_id, state, since, missing, ranged, unit, basis, matrix, family)
     ):
         return clauses
-    stmt = query(user).with_only_columns(Profile.strain_id, maintain_column_froms=True).correlate(None)
+    stmt = query(user).where(~Source.withdrawal.has()).with_only_columns(Profile.strain_id, maintain_column_froms=True).correlate(None)
     if missing:
         if any((ids, scope, source_kind, source_id, state, since, ranged, unit, basis, matrix, family)):
             raise HTTPException(422, "Missing profiles conflicts with profile filters")

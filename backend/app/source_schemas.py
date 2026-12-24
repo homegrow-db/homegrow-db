@@ -49,19 +49,35 @@ class SourcePatch(SourceFields):
 
 
 class SourceRead(SourceCreate):
+    withdrawn_at: datetime | None = None
     id: UUID
     version: int
     created_at: datetime
 
 
-class AssertionCreate(Input):
+Effect = Literal["calming", "sedation", "anxiety", "sleep", "inflammation", "nociception"]
+Polarity = Literal["reported", "denied"]
+
+
+class ClaimFields(Input):
+    effect: Effect | None = None
+    polarity: Polarity | None = None
+
+    @model_validator(mode="after")
+    def pair(self):
+        if bool(self.effect) != bool(self.polarity):
+            raise ValueError("Select both endpoint and polarity")
+        return self
+
+
+class AssertionCreate(ClaimFields):
     source_id: UUID
     raw_statement: Statement
     locator: Locator | None = None
     source_version: Version | None = None
 
 
-class AssertionPatch(Input):
+class AssertionPatch(ClaimFields):
     expected_version: Version
     raw_statement: Statement | None = None
     locator: Locator | None = None

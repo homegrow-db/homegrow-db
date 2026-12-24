@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, UniqueConstraint, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import JSON, CheckConstraint, UniqueConstraint, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -280,6 +280,7 @@ class GrowImage(Base):
 
 class Source(Base):
     __tablename__ = "sources"
+    withdrawal: Mapped["SourceWithdrawal | None"] = relationship(lazy="joined")
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # Only curated public references have no owner. Visibility is immutable.
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -311,6 +312,7 @@ class Assertion(Base):
 
 class AssertionVersion(Base):
     __tablename__ = "assertion_versions"
+    tag: Mapped["ClaimTag | None"] = relationship(lazy="joined")
     __table_args__ = (UniqueConstraint("assertion_id", "version"),)
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     assertion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assertions.id", ondelete="CASCADE"))
@@ -433,9 +435,9 @@ class ProfileValue(Base):
         CheckConstraint("(compound_id IS NULL) <> (analyte_id IS NULL)"),
         UniqueConstraint("revision_id","compound_id"),
     )
-    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chemical_profile_revisions.id",ondelete="CASCADE"),primary_key=True)
+    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chemical_profile_revisions.id",ondelete="CASCADE"), primary_key=True)
     position: Mapped[int] = mapped_column(primary_key=True)
-    compound_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("compounds.id"),index=True)
+    compound_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("compounds.id"), index=True)
     analyte_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("analyte_definitions.id",ondelete="CASCADE"))
     definition: Mapped[AnalyteDefinition | None] = relationship(lazy="joined")
     result_state: Mapped[str]
@@ -445,3 +447,42 @@ class ProfileValue(Base):
     unit: Mapped[str | None]
     lod: Mapped[str | None]
     loq: Mapped[str | None]
+
+
+class ClaimTag(Base):
+    __tablename__ = "claim_tags"
+    revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assertion_versions.id", ondelete="CASCADE"), primary_key=True)
+    effect: Mapped[str] = mapped_column(index=True)
+    polarity: Mapped[str]
+
+
+class SourceWithdrawal(Base):
+    __tablename__ = "source_withdrawals"
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"), primary_key=True)
+    withdrawn_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class EvidenceRecord(Base):
+    __tablename__ = "evidence_records"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    compound_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compounds.id"), index=True)
+    source_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_versions.id"), index=True)
+    catalog_version: Mapped[str]
+    curator_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    reviewed_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    withdrawn_at: Mapped[datetime | None]
+    release_key: Mapped[str | None] = mapped_column(String(120), unique=True)
+    effect: Mapped[str] = mapped_column(index=True)
+    study_type: Mapped[str]
+    material: Mapped[str]
+    direction: Mapped[str]
+    locator: Mapped[str]
+    population: Mapped[str]
+    endpoint: Mapped[str]
+    summary: Mapped[str]
+    limitations: Mapped[str]
+    # Optional translated display strings for the reviewed bilingual starter cards.
+    translation: Mapped[dict | None] = mapped_column(JSON)
+    secondary: Mapped[bool] = mapped_column(default=False)
+    context_only: Mapped[bool] = mapped_column(default=False)

@@ -62,6 +62,7 @@ export default function Sources() {
                 <strong>{s.title}</strong>
                 <small>
                   {t("refs." + s.source_type)} · {t("refs." + s.visibility)} · v{s.version}
+                  {s.withdrawn_at && " · " + t("research.withdrawn")}
                 </small>
               </span>
             </Link>

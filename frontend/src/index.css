@@ -1590,3 +1590,17 @@ dialog.modal-overlay::backdrop {
 .compound-chip svg { flex: none; }
 .chemical-profiles [role=alert], .profile-filters [role=alert] { color: var(--danger); }
 .profile-note { font-size: .88rem; color: var(--neutral-600); margin: 0 0 14px; }
+
+.research, .evidence-panel, .study-card { min-width: 0; overflow-wrap: anywhere; }
+.research { margin-bottom: 1.25rem; }
+.research summary, .evidence-panel summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.research > summary { font-size: 1.1rem; }
+.research fieldset { display: grid; min-width: 0; border: 0; gap: .85rem; padding: .8rem 0 0; }
+.research button { justify-self: start; white-space: normal; }
+.research-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: .6rem; }
+.research label, .evidence-panel label { min-width: 0; font-size: .9rem; }
+.research .input, .evidence-panel .input { display: block; width: 100%; margin-top: .25rem; }
+.research section, .reason > div, .research section > article { border-top: 1px solid var(--neutral-200); padding: .8rem 0; }
+.research p, .study-card p { margin: .55rem 0; line-height: 1.5; }
+.study-card { border: 1px solid var(--neutral-200); border-left: 4px solid var(--green-500); padding: 1rem; margin: .75rem 0; border-radius: .6rem; font-size: .9rem; }
+.study-card small { display: block; margin-top: .5rem; }

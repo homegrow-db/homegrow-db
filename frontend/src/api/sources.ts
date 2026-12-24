@@ -8,6 +8,7 @@ interface Revision {
   created_at: string;
 }
 export interface Source extends Revision {
+  withdrawn_at: string | null;
   title: string;
   source_type: (typeof kinds)[number];
   visibility: "private" | "public";
@@ -21,11 +22,13 @@ export interface Statement extends Revision {
   source_id: string;
   source_title: string;
   source_version: number;
+  effect: string | null;
+  polarity: string | null;
   raw_statement: string;
   locator: string | null;
   review_status: "unreviewed";
 }
-export type SourceInput = Omit<Source, keyof Revision>;
+export type SourceInput = Omit<Source, keyof Revision | "withdrawn_at">;
 
 export const references = {
   search: (q: string, skip: number) =>
@@ -55,8 +58,12 @@ export const references = {
     locator: string | null,
     current?: Statement,
     update = false,
+    effect: string | null = null,
+    polarity: string | null = null,
   ) => {
     const fields = {
+      effect,
+      polarity,
       raw_statement,
       locator,
       source_version: current && !update ? current.source_version : source.version,

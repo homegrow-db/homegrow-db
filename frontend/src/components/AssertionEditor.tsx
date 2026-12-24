@@ -1,3 +1,4 @@
+import { effects } from "../api/evidence";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { references, type Source, type Statement } from "../api/sources";
@@ -12,6 +13,7 @@ export default function AssertionEditor({
   saved: (a: Statement) => void;
 }) {
   const { t } = useTranslation();
+  const [effect, setEffect] = useState(current?.effect ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -29,8 +31,11 @@ export default function AssertionEditor({
             String(data.get("locator")).trim() || null,
             current,
             data.has("update"),
+            effect || null,
+            effect ? String(data.get("polarity")) : null,
           );
           form.reset();
+          setEffect("");
           setError("");
           saved(row);
         } catch (err) {
@@ -57,6 +62,39 @@ export default function AssertionEditor({
         {t("refs.locator")}
         <input className="input" name="locator" maxLength={500} defaultValue={current?.locator ?? ""} />
       </label>
+      {["manufacturer", "user_assertion"].includes(source.source_type) && (
+        <>
+          <label>
+            {t("research.effect")}
+            <select
+              className="input"
+              name="effect"
+              value={effect}
+              onChange={(e) => setEffect(e.target.value)}
+            >
+              <option value="">{t("research.none")}</option>
+              {effects.map((k) => (
+                <option key={k} value={k}>
+                  {t("research." + k)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {effect && (
+            <label>
+              {t("research.polarity")}
+              <select className="input" name="polarity" required defaultValue={current?.polarity ?? ""}>
+                <option value="">—</option>
+                {["reported", "denied"].map((k) => (
+                  <option key={k} value={k}>
+                    {t("research." + k)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      )}
       {current && current.source_version !== source.version && (
         <label>
           <input name="update" type="checkbox" /> {t("refs.update", { version: source.version })}
