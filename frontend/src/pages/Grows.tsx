@@ -67,7 +67,7 @@ export default function Grows() {
       await deleteGrow(deleteTarget);
       await load(statusFilter);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      setError(e instanceof Error && e.message === "Collection reference" ? t("collection.protected") : e instanceof Error ? e.message : t("common.error"));
     } finally {
       setDeleteTarget(null);
     }

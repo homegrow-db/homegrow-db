@@ -5,7 +5,7 @@ import { MarkdownText } from "../components/MarkdownEditor";
 import { ArrowLeft, FileDown, Pencil, X } from "lucide-react";
 import { strainPdf } from "../utils/strainPdf";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Strain } from "../types";
 import { getStrain, getStrainImageUrl } from "../api/strains";
@@ -168,6 +168,7 @@ export default function StrainView() {
         </div>
       </div>
 
+      <Link className="btn btn-secondary collection-link" to={"/collection/" + strain.id}>{t("collection.title")}</Link>
       <Provenance key={"origin-"+strain.id} strain={strain} />
       <ChemicalProfiles key={"profiles-"+strain.id} id={strain.id} />
       <StrainSources key={strain.id} id={strain.id} />

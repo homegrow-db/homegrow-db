@@ -1,3 +1,4 @@
+import Collection from "./pages/Collection";
 import {lazy,Suspense} from "react";
 import CompoundCatalog from "./pages/CompoundCatalog";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
@@ -43,6 +44,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="collection/:id?" element={<Collection />} />
         <Route path="lineage/:id?" element={<Suspense fallback={null}><ProvenanceExplorer /></Suspense>} />
         <Route path="terpenes/:id?" element={<CompoundCatalog />} />
         <Route path="library" element={<Sources />} />

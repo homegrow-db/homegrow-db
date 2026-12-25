@@ -212,7 +212,7 @@ async def test_reject_incomplete_backups_before_deletion(lab, session):
     await session.commit()
     raw = await build_backup(session, users[0])
     payload = json.loads(zipfile.ZipFile(io.BytesIO(raw)).read("backup.json"))
-    assert payload["version"] == 5
+    assert payload["version"] == 6
 
     def repack():
         b = io.BytesIO()

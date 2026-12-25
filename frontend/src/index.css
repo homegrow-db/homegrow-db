@@ -1651,3 +1651,27 @@ dialog.modal-overlay::backdrop {
   .lineage-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .lineage-filters label:last-child { grid-column: 1/-1; }
 }
+
+.collection, .collection * { min-width: 0; overflow-wrap: anywhere; }
+.collection p { margin: .7rem 0; line-height: 1.55; }
+.collection small { display: block; margin: .35rem 0; font-size: .83rem; }
+.collection label { display: block; font-size: .9rem; }
+.collection .input, .collection .textarea { display: block; width: 100%; margin-top: .35rem; }
+.collection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; }
+.collection-actions label { flex: 1 1 240px; max-width: 480px; }
+.collection-count { border-radius: 2rem; padding: .3rem .8rem; border: 1px solid var(--neutral-200); font-size: .85rem; }
+.collection button { white-space: normal; }
+.collection-grid { display: grid; grid-template-columns: minmax(270px, 36%) 1fr; gap: 1rem; align-items: start; }
+.collection-history { margin: 1rem 0; }
+.collection-grid ul { list-style: none; padding: 0; }
+.collection-grid ul ul { border-left: 1px solid var(--neutral-200); padding-left: .55rem; margin-left: .7rem; }
+.collection-item { display: flex; gap: .6rem; width: 100%; padding: .7rem; text-align: left; align-items: center; font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: .55rem; cursor: pointer; }
+.collection-item small { margin: .15rem 0 0; }
+.collection-item svg { flex-shrink: 0; }
+.collection-item:hover, .collection-item[aria-pressed=true] { border-color: var(--green-500); background: #4caf5014; }
+.collection-editor fieldset { display: grid; gap: .85rem; border: 0; padding: 0; }
+.collection-archive summary { cursor: pointer; padding: .6rem 0; font-size: .85rem; }
+.collection-archive button { margin: .6rem 0; }
+.collection-detail article { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--neutral-200); }
+.collection [role=alert] { color: var(--danger); }
+@media(max-width:850px) { .collection-grid { grid-template-columns: minmax(0,1fr); } }

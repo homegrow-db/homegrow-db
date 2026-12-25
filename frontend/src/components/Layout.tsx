@@ -1,4 +1,4 @@
-import { Network, FlaskConical, BookOpen, Dna, LayoutDashboard, Leaf, LogOut, Menu, Moon, Sprout, Sun, UserRound, X } from "lucide-react";
+import { Boxes, Network, FlaskConical, BookOpen, Dna, LayoutDashboard, Leaf, LogOut, Menu, Moon, Sprout, Sun, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -53,6 +53,7 @@ export default function Layout() {
     { path: "/strains", label: t("nav.strains"), icon: Dna },
     { path: "/seeds", label: t("nav.seeds"), icon: Sprout },
     { path: "/grows", label: t("nav.grows"), icon: Leaf },
+    { path: "/collection", label: t("collection.title"), icon: Boxes },
     { path: "/lineage", label: t("graph.title"), icon: Network },
     { path: "/terpenes", label: t("nav.terpenes"), icon: FlaskConical },
     { path: "/library", label: t("nav.sources"), icon: BookOpen },

@@ -1,3 +1,4 @@
+import GrowSpecimens from "../components/GrowSpecimens";
 import { MarkdownEditor, MarkdownText } from "../components/MarkdownEditor";
 import JournalDate from "../components/JournalDate";
 import { displayDate, localToday } from "../utils/journalDate";
@@ -438,6 +439,7 @@ export default function GrowDetail() {
           </button>
         </div>
       </div>
+      <GrowSpecimens key={grow.id} strainId={grow.strain_id} growId={grow.id} />
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="form-card">

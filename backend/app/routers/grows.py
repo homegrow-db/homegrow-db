@@ -37,6 +37,7 @@ from app.crud import (
     update_grow_week,
 )
 from app.database import get_db
+from app.services.collection import protect
 from app.dependencies import get_current_user
 from app.models import GrowStatus, User
 from app.schemas import (
@@ -163,6 +164,7 @@ async def delete_grow_by_id(
     grow = await get_grow(db, grow_id=grow_id, user_id=current_user.id)
     if not grow:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Grow not found")
+    await protect(db, current_user, "grow", grow_id)
     await delete_grow(db, grow)
 
 

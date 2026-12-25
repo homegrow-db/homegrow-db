@@ -22,7 +22,7 @@ from app.models import (
     StrainAssertion,
 )
 from app.profile_schemas import ProfileRead
-from app.services import provenance
+from app.services import collection, provenance
 from app.services.assertions import assertion_query, assertion_read
 from app.services.chemical_profiles import insert_revision
 from app.services.chemical_profiles import query as profile_query
@@ -51,12 +51,15 @@ class Archive(Input):
     events: list[Event]
     profiles: list[ProfileRead]
     origins: list[provenance.Record]
+    inventory: collection.Archive
 
 
 async def export_sources(db, user):
     statements = [assertion_read(row) for row in await db.execute(assertion_query(user, history=True))]
     profiles = [read_profile(row) for row in await db.execute(profile_query(user, history=True))]
     refs = {a.source_id for a in statements} | {p.source_id for p in profiles}
+    inventory = await collection.read(db, user)
+    refs.update(row.source_id for row in [*inventory.objects, *inventory.observations] if row.source_id)
     query = source_query(user).where((Source.user_id == user.id) | Source.id.in_(refs))
     sources = [source_read(row) for row in await db.execute(query)]
     refs.update(s.id for s in sources)
@@ -77,6 +80,7 @@ async def export_sources(db, user):
         )
     )
     return Archive(
+        inventory=inventory,
         origins=[provenance.record(row) for row in await db.execute(provenance.query(user))],
         profiles=profiles,
         sources=sources,
@@ -106,8 +110,15 @@ def validate_archive(payload):
         if references.get("origins"):
             raise ValueError("Unexpected provenance")
         references = {**references, "origins": []}
+    if payload["version"] < 6:
+        if references.get("inventory", {}).get("objects") or references.get("inventory", {}).get(
+            "observations"
+        ):
+            raise ValueError("Unexpected collection")
+        references = {**references, "inventory": {"objects": [], "observations": []}}
     archive = Archive.model_validate(references)
     sources = groups(archive.sources)
+    collection.validate_backup(archive.inventory, payload, sources)
     statements = groups(archive.assertions)
     strains = {UUID(s["id"]) for s in payload["strains"]}
     for versions in sources.values():
@@ -172,7 +183,8 @@ def validate_archive(payload):
     return archive
 
 
-async def restore_sources(db, user, archive, strain_map):
+async def restore_sources(db, user, archive, maps):
+    strain_map = maps["strains"]
     sources, statements, revisions = {}, {}, {}
     for key, versions in groups(archive.sources).items():
         # Reuse an existing curated reference only when all archived versions match.
@@ -206,6 +218,7 @@ async def restore_sources(db, user, archive, strain_map):
                 )
             )
     await db.flush()
+    await collection.restore(db, user, archive.inventory, maps, revisions)
     assertion_versions = {}
     for key, versions in groups(archive.assertions).items():
         statements[key] = uuid4()
@@ -285,6 +298,8 @@ async def restore_sources(db, user, archive, strain_map):
         )
     await db.flush()
     return {
+        "collection_objects": len(archive.inventory.objects),
+        "observations": len(archive.inventory.observations),
         "origins": len(archive.origins),
         "chemical_profiles": len(profiles),
         "sources": len(sources),

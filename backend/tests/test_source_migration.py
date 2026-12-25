@@ -9,6 +9,7 @@ from app import models
 from app.database import Base
 
 NEW = {
+    "collection_objects", "collection_observations",
     "origins", "origin_slots",
     "claim_tags","source_withdrawals","evidence_records",
     "chemical_profiles", "chemical_profile_revisions", "profile_values", "analyte_definitions",
@@ -46,6 +47,8 @@ def test_additive_upgrade(tmp_path):
                 user_id=user.id, strain_id=strain.id, name="Test", start_date=date(2026, 1, 1)
             )
         )
+        seed_id = conn.execute(models.Seed.__table__.select()).first().id
+        grow_id = conn.execute(models.Grow.__table__.select()).first().id
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", f"sqlite+aiosqlite:///{path}")
     command.stamp(config, "a47e24693fb1")
@@ -55,6 +58,9 @@ def test_additive_upgrade(tmp_path):
         assert db.execute(
             "select quantity from seeds join strains on strains.id=seeds.strain_id join grows on grows.strain_id=strains.id"
         ).fetchall() == [(7,)]
+        assert db.execute("SELECT id FROM seeds").fetchall() == [(seed_id.hex,)]
+        assert db.execute("SELECT id FROM grows").fetchall() == [(grow_id.hex,)]
+        assert db.execute("SELECT count(*) FROM collection_objects").fetchone() == (0,)
         assert db.execute("pragma foreign_key_check").fetchall() == []
     command.downgrade(config, "a47e24693fb1")
     assert not NEW.intersection(inspect(engine).get_table_names())

@@ -126,6 +126,44 @@ process.chdir(path.resolve(__dirname, "../.."));
         await el(".lineage-canvas canvas").first().waitFor();
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await p.goto("http://test/strains/" + id);
+        await el(".collection-link").click();
+        for (const kind of ["accession", "lot", "specimen"]) {
+          await el('[data-add="' + kind + '"]').click();
+          await el(".collection-editor input[name=label]").fill("Demo " + kind);
+          if (kind === "lot") await el(".collection-editor select[name=seed_id]").selectOption({ index: 1 });
+          if (kind === "specimen")
+            await el(".collection-editor select[name=grow_id]").selectOption({ index: 1 });
+          await el(".collection-editor button[type=submit]").click();
+          await el(".collection-detail h2")
+            .getByText("Demo " + kind)
+            .waitFor();
+        }
+        await el(".collection-item").nth(1).click();
+        await el('[data-add="observation"]').click();
+        await el(".collection-editor input[name=trait]").fill("Demo length");
+        await el(".collection-editor [name=value_type]").selectOption("number");
+        await el(".collection-editor [name=value]").fill("0.00100");
+        await el(".collection-editor [name=unit]").fill("mm");
+        await el(".collection-editor [name=observed]").fill("2025-03");
+        await el(".collection-editor [name=method]").fill("Synthetic");
+        await el(".collection-editor button[type=submit]").click();
+        await el(".collection-detail article")
+          .getByText(/0.00100 mm/)
+          .waitFor();
+        await p.reload();
+        await el(".collection-item").nth(2).click();
+        assert.equal(await el(".collection-detail article").count(), 0);
+        await el('.collection-detail a[href^="/grows/"]').click();
+        await el(".grow-specimens .btn")
+          .getByText(/Demo specimen/)
+          .click();
+        await el(".collection-detail h2").getByText("Demo specimen").waitFor();
+        await el(".collection-item").nth(1).click();
+        await el(".collection-detail article")
+          .getByText(/0.00100 mm/)
+          .waitFor();
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await p.goto("http://test/strains/" + id);
         await el(".source-links select option").nth(1).waitFor({ state: "attached" });
         await el(".source-links select").selectOption({ index: 1 });
         await el(".source-links button[type=submit]").click();

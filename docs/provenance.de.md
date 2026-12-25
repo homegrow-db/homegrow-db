@@ -36,3 +36,7 @@ Wähle eine Verbindung, um Originalaussage, Quellenfassung, Rolle und Prüfverla
 Die Tiefe zählt Verbindungen in beiden Richtungen. Startwert ist eine Ebene, maximal sind fünf möglich. **Weitere Verbindungen laden** ergänzt den aktuellen Ausschnitt um bis zu 60 Verbindungen. Bei 500 endet das Nachladen für diesen Ausschnitt. Filter für Bezugsart, Prüfstatus und Quelle wirken auf bereits geladene Verbindungen. Ein unbekannter Bezug ist eine dokumentierte Lücke. Ausgeblendete und noch nicht geladene Verbindungen werden separat gekennzeichnet.
 
 Der Graph verwendet ausschließlich dokumentierte Sortenherkunft. Ein gemeinsamer Stoff, ein ähnlicher Name oder räumliche Nähe im Netzwerk sagen nichts über eine Verwandtschaft aus.
+
+## Sammlungsobjekte
+
+Die [Sammlung](collection.de.md) dokumentiert Akzessionen, Lose, Exemplare und Beobachtungen. Über **Sammlung** am Startpunkt des Graphen gelangst du zur zugehörigen Objektliste.

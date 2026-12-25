@@ -515,3 +515,50 @@ class OriginSlot(Base):
     strain_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("strains.id"), index=True)
     external: Mapped[str | None]
     role: Mapped[str | None]
+
+
+class CollectionObject(Base):
+    __tablename__ = "collection_objects"
+    __table_args__ = (
+        CheckConstraint(
+            "(kind='accession' AND parent_id IS NULL AND seed_id IS NULL AND grow_id IS NULL) OR "
+            "(kind='lot' AND parent_id IS NOT NULL AND grow_id IS NULL) OR "
+            "(kind='specimen' AND parent_id IS NOT NULL AND seed_id IS NULL AND acquired IS NULL)"
+        ),
+        CheckConstraint("parent_id IS NULL OR parent_id != id"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    strain_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("strains.id"), index=True)
+    kind: Mapped[str]
+    label: Mapped[str]
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("collection_objects.id"), index=True)
+    seed_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("seeds.id"), index=True)
+    grow_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("grows.id"), index=True)
+    acquired: Mapped[str | None]
+    notes: Mapped[str | None]
+    source_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("source_versions.id"))
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    archived_at: Mapped[datetime | None]
+    archive_reason: Mapped[str | None]
+
+
+class Observation(Base):
+    __tablename__ = "collection_observations"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    target_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("collection_objects.id"), index=True)
+    source_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("source_versions.id"))
+    trait: Mapped[str]
+    value_type: Mapped[str]
+    value: Mapped[str | None]
+    unit: Mapped[str | None]
+    vocabulary: Mapped[list[str] | None] = mapped_column(JSON)
+    observed: Mapped[str | None]
+    observer: Mapped[str | None]
+    method: Mapped[str]
+    basis: Mapped[str]
+    notes: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    archived_at: Mapped[datetime | None]
+    archive_reason: Mapped[str | None]

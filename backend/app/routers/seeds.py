@@ -14,6 +14,7 @@ from app.crud import (
     update_seed,
 )
 from app.database import get_db
+from app.services.collection import protect
 from app.dependencies import get_current_user
 from app.models import User
 from app.schemas import PaginatedResponse, SeedCreate, SeedResponse, SeedUpdate
@@ -95,4 +96,5 @@ async def delete_seed_by_id(
     seed = await get_seed(db, seed_id=seed_id, user_id=current_user.id)
     if not seed:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Seed not found")
+    await protect(db, current_user, "seed", seed_id)
     await delete_seed(db, seed)

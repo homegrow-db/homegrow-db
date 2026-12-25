@@ -23,6 +23,7 @@ from app.crud import (
     update_strain,
 )
 from app.database import get_db
+from app.services.collection import protect
 from app.dependencies import get_current_user
 from app.models import User, Origin, OriginSlot
 from sqlalchemy import select
@@ -157,6 +158,7 @@ async def delete_strain_by_id(
     strain = await get_strain(db, strain_id=strain_id, user_id=current_user.id)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
+    await protect(db, current_user, "strain", strain_id)
     if await db.scalar(select(Origin.id).where(Origin.strain_id == strain_id).limit(1)) or await db.scalar(
         select(OriginSlot.id).where(OriginSlot.strain_id == strain_id).limit(1)
     ):

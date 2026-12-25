@@ -277,6 +277,7 @@ function Neighbourhood({ root }: { root: string }) {
   return (
     <>
       <Link to="/lineage">← {t("graph.pick")}</Link>
+      <Link className="btn btn-secondary btn-sm" to={"/collection/" + root}>{t("collection.title")}</Link>
       {error && <p role="alert">{t("refs.error")}</p>}
       {busy && <p role="status">{t("common.loading")}</p>}
       {page && (

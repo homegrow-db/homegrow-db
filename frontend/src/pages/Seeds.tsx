@@ -93,7 +93,7 @@ export default function Seeds() {
       await deleteSeed(deleteTarget);
       await refresh();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      setError(e instanceof Error && e.message === "Collection reference" ? t("collection.protected") : e instanceof Error ? e.message : t("common.error"));
     } finally {
       setDeleteTarget(null);
     }
