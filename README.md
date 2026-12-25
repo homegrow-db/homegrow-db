@@ -10,6 +10,12 @@ Open **Grow wizard** on the dashboard or under **Grows**. Select or add a strain
 
 [Grow wizard guide (English)](docs/grow-wizard.md) · [Anleitung zum Grow-Assistenten (Deutsch)](docs/grow-wizard.de.md)
 
+## Explore the collection and research tools
+
+Follow one example from two deliveries to a documented lineage, a batch-specific terpene profile and a searchable breeder statement. These steps are optional for starting a grow.
+
+[Workflow guide (English)](docs/workflow.md) · [Vom Strain zur dokumentierten Sammlung (Deutsch)](docs/workflow.de.md)
+
 ## Features
 
 - **Strain Management** – Name, breeder, genetics, effects, aroma, THC/CBD, flowering time

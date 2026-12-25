@@ -32,3 +32,5 @@ Unter **Grows → Nur planen** kannst du eine Sorte, einen Namen und ein Datum v
 Öffne im Grow **Journal → Eintrag hinzufügen**. Das Eintragsdatum ist mit dem heutigen Tag vorbelegt, bei einem zukünftigen Grow mit dessen Startdatum. Wähle für einen Nachtrag den Tag der Beobachtung aus. Die Wochenanzeige aktualisiert sich sofort. Beginnt der Grow am 1. März, gehören der 1. bis 7. März zu Woche 1 und der 8. bis 14. März zu Woche 2.
 
 Du kannst mehrere Einträge pro Woche speichern. Über das Stiftsymbol änderst du das Datum später. Die Fotos bleiben beim Eintrag und übernehmen im PDF dessen Datum. Ältere Einträge ohne Datum behalten ihre bisherige Woche, bis du ein Datum ergänzt.
+
+[Weiter zur Sammlung, Herkunft und Recherche](workflow.de.md)

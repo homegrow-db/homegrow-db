@@ -16,7 +16,16 @@ Gib Namen und Startdatum ein. Entscheide, ob ein Samen automatisch abgezogen wer
 **Später starten**
 Unter Grows kannst du mit „Nur planen“ einen Grow ohne Abbuchung anlegen. Öffne den Eintrag und ändere den Status auf „Aktiv“, wenn du starten möchtest. Wähle die Buchungsart und speichere. Danach kannst du Wochen, Bilder und Ernte dokumentieren.
 
-**Suche**
+**Sammlung**
+Wähle die Sorte und lege eine Akzession an. Füge pro Lieferung ein Los hinzu und verknüpfe den passenden Sameneintrag. Unter einem Los kannst du einzelne Exemplare anlegen und mehrere demselben Grow zuordnen. Wähle vor einer Beobachtung das Los oder das Exemplar. Die Zuordnung ändert keine Mengen.
+
+**Quellen und Herkunftsgraph**
+Erfasse unter Quellen den Beleg und die Originalaussage. Öffne die Sorte unter Strains und wähle unter „Herkunft und Quellen“ die Aktion „Herkunftsangabe dokumentieren“. Speichere alternative Angaben unter getrennten Hypothesen. Im Herkunftsgraphen führt ein Klick auf den Pfeil zurück zum Beleg.
+
+**Terpene und Fragensuche**
+Schlage unter Terpene den Stoff nach. Öffne die Sorte unter Strains, füge ein Terpenprofil mit Quelle hinzu und suche über den Stofffilter. Für direkte Treffer in „Fragen zu Strains und Forschung“ auf dem Dashboard ordnest du einer Hersteller- oder Erfahrungsaussage unter Quellen ein Thema zu und verknüpfst sie am Strain.
+
+**Freitextsuche**
 
 Nur das Suchfeld auf dem Dashboard durchsucht alle Textfelder vollständig:
 \u2022 Strains: Name, Breeder, Genetik, Genetic Origin, Effekte, Aroma, Beschreibung
@@ -38,7 +47,16 @@ Enter a name and a start date. Choose automatic deduction of one seed or update 
 **Plan for later**
 Use Plan only under Grows. When ready, open the grow, change its status to ongoing, choose a stock option and save. You can then record journal entries, photos and the harvest.
 
-**Search**
+**Collection**
+Select a strain and create an accession. Add a lot for each delivery and link its seed record. Add individual specimens under the lot. Several can share a grow. Select the lot or specimen before recording an observation. Linking records leaves stock unchanged.
+
+**Sources and provenance graph**
+Save the source and original statement under Sources. Open the strain under Strains and choose Document provenance under Provenance and sources. Save conflicting accounts under separate hypotheses. Select an arrow in Provenance graph to check the source.
+
+**Terpenes and research**
+Look up the compound under Terpenes. Open the strain, add a terpene profile with its source and find it using Compound filters. For direct matches in Questions about strains and research on the dashboard, assign a topic to a breeder or personal statement under Sources and link it to the strain.
+
+**Text search**
 Use the dashboard to search across strains, grow names, notes, lighting and dates.
 `;
 

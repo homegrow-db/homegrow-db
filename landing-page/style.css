@@ -124,3 +124,12 @@ body:has(dialog[open]) { overflow: hidden }
 .wizard li::before { content: counter(step, decimal-leading-zero); font: italic 30px Georgia, serif; color: var(--green) }
 .wizard h3 { margin-top: 8px }
 .wizard li p { margin: 0 }
+
+.workflow, .workflow-steps details { border-top: 1px solid #bbd0be }
+.workflow-steps details:last-child { border-bottom: 1px solid #bbd0be }
+.workflow-steps summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; font-size: clamp(17px, 1.55vw, 21px); font-weight: 650; cursor: pointer; list-style: none }
+.workflow-steps summary::-webkit-details-marker { display: none }
+.workflow-steps summary::after { content: "+"; font-size: 24px; font-weight: 400 }
+.workflow-steps details[open] summary::after { content: "−" }
+.workflow-steps summary:hover, .workflow-steps details[open] summary { color: var(--green) }
+.workflow-steps p { margin: 0 0 18px }

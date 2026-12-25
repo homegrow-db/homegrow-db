@@ -38,3 +38,5 @@ Open **Journal → Add entry**. The date defaults to today or the grow start if 
 You can save multiple entries per week. Use the pencil icon to change the date later. Photos stay attached to the entry and use its date in the PDF. Older entries keep their original week until you add a date.
 
 API clients must send `entry_date` (YYYY-MM-DD) when creating a journal entry. The server calculates `week_number`. Send a new `entry_date` to change it.
+
+[Explore collection records, provenance and research](workflow.md)

@@ -63,6 +63,37 @@
         <li><h3>Start your grow</h3><p>Enter a name and start date. Choose whether to deduct one seed automatically or update the count yourself.</p></li>
       </ol>
       <p>Planning ahead? Save a plan under Grows. Your stock stays unchanged until you start and choose automatic deduction.</p>
+      <a class="text-link" href="#workflow">Explore the optional collection workflow ↓</a>
+    </section>
+    <section class="wrap split workflow" id="workflow" aria-labelledby="workflow-title">
+      <div>
+        <p class="label">Beyond the grow wizard</p>
+        <h2 id="workflow-title">One strain,<br><em>two deliveries.</em></h2>
+        <p>Imagine you have two batches of Amber Haze, a breeder catalog and a lab report for just one batch. Here’s where each record goes. You can add these details whenever you like.</p>
+        <a class="text-link" href="https://github.com/homegrow-db/homegrow-db/blob/main/docs/workflow.md">Read the step-by-step guide ↗</a>
+      </div>
+      <div class="workflow-steps">
+        <details open>
+          <summary>01 · Organize the deliveries</summary>
+          <p>Save Amber Haze once in <strong>Strains</strong>. Enter each delivery separately in <strong>Seeds</strong>. In <strong>Collection</strong>, create one accession, then add a spring lot and an autumn lot. Link each lot to its seed record.</p>
+          <p>Tracking two specimens from the spring lot? Add both under that lot and link them to the same grow. This leaves your seed count unchanged.</p>
+        </details>
+        <details>
+          <summary>02 · Trace a catalog entry</summary>
+          <p>In <strong>Sources</strong>, save the breeder catalog, its original statement and page number. Open Amber Haze in <strong>Strains</strong>, choose <strong>Document provenance</strong> and save the named references under “Catalog 2025”.</p>
+          <p>Open <strong>Provenance graph</strong>, choose the strain and select an arrow to read the original statement. Give a conflicting account its own hypothesis.</p>
+        </details>
+        <details>
+          <summary>03 · Record the spring lab report</summary>
+          <p>Add the report in <strong>Sources</strong>. Check compound names in <strong>Terpenes</strong>. Open Amber Haze in <strong>Strains</strong> and choose <strong>Add terpene profile</strong>. Select the report and enter the spring batch identifier, findings and units.</p>
+          <p>Use <strong>Compound filters</strong> to find the profile later. The autumn lot still has no measured values.</p>
+        </details>
+        <details>
+          <summary>04 · Find a claim again</summary>
+          <p>If the catalog describes Amber Haze as “relaxing”, save that as a separate statement in <strong>Sources</strong>. Choose “Calming and relaxation” and “Explicitly reported”, then link the statement to Amber Haze in <strong>Strains</strong>.</p>
+          <p>On the <strong>Dashboard</strong>, open <strong>Questions about strains and research</strong>. Ask “Which strains are described as calming?” and choose <strong>Why this match?</strong> to check the source.</p>
+        </details>
+      </div>
     </section>
     <section class="wrap tools archive" aria-labelledby="archive-title">
       <p class="label">Collection &amp; provenance</p>
@@ -89,7 +120,7 @@
     <section class="wrap tools archive" aria-labelledby="research-title">
       <p class="label">Terpenes &amp; research</p>
       <h2 id="research-title">See the evidence <em>behind a claim.</em></h2>
-      <p>Ask “Which strains are described as calming?” in English or German. The search runs locally and shows why each result matched. It keeps strain descriptions separate from studies on individual compounds.</p>
+      <p>Search locally in English or German. Results separate descriptions of a strain from research on individual compounds.</p>
       <div class="cards">
         <article>
           <a href="images/profile.webp"><img src="images/profile.webp" width="1370" height="825" loading="lazy" alt="Terpene profile for Amber Haze listing D-limonene and linalool with a breeder source"></a>
