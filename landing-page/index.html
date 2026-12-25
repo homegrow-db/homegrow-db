@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Homegrow DB — Self-hosted cannabis grow journal &amp; seed bank</title>
-  <meta name="description" content="Keep a private cannabis grow journal with Markdown notes, catalog Autoflower and Photoperiod strains, and export a photo PDF of your seed bank. Self-host Homegrow DB with Docker.">
+  <meta name="description" content="Manage a private cannabis seed bank and grow journal. Trace strain origins, record terpene profiles, search sources and export photo PDFs. Self-host with Docker.">
   <link rel="icon" href="images/mark.svg">
   <link rel="stylesheet" href="style.css">
   <script src="gallery.js" defer></script>
@@ -26,7 +26,7 @@
         <div>
           <p class="label"><span class="dot"></span> Self-hosted grow journal</p>
           <h1>Your garden,<br><em>on record.</em></h1>
-          <p class="intro">Organize your cannabis seed bank, compare strains and follow every grow from the first photo to the final harvest.</p>
+          <p class="intro">Organize your seed bank, trace strain origins and compare terpene profiles. Keep your grow journal, photos and sources together on your own server.</p>
           <div class="actions">
             <a class="button" href="#quickstart">Get started <span>↓</span></a>
             <a class="text-link" href="collection.pdf">View sample PDF ↗</a>
@@ -44,6 +44,9 @@
             <button aria-pressed="false" data-page="strains">Strains</button>
             <button aria-pressed="false" data-page="seeds">Seeds</button>
             <button aria-pressed="false" data-page="grows">Grows</button>
+            <button aria-pressed="false" data-page="collection">Collection</button>
+            <button aria-pressed="false" data-page="lineage">Lineage</button>
+            <button aria-pressed="false" data-page="terpenes">Terpenes</button>
             <button aria-pressed="false" data-page="editor">Editor</button>
             <button aria-pressed="false" data-page="preview">Preview</button>
           </div>
@@ -60,6 +63,50 @@
         <li><h3>Start your grow</h3><p>Enter a name and start date. Choose whether to deduct one seed automatically or update the count yourself.</p></li>
       </ol>
       <p>Planning ahead? Save a plan under Grows. Your stock stays unchanged until you start and choose automatic deduction.</p>
+    </section>
+    <section class="wrap tools archive" aria-labelledby="archive-title">
+      <p class="label">Collection &amp; provenance</p>
+      <h2 id="archive-title">Where did this <em>strain come from?</em></h2>
+      <p>Follow a strain back to the original catalog entry. If two sources disagree, keep both accounts and explore each one separately.</p>
+      <div class="cards">
+        <article>
+          <a href="images/lineage.webp"><img src="images/lineage.webp" width="1370" height="825" loading="lazy" alt="Amber Haze lineage with six strains and a selected connection showing the original catalog statement"></a>
+          <h3>Interactive lineage</h3>
+          <p>Switch between a family tree, a movable network and a keyboard-friendly list. Select a connection to see its source and review history.</p>
+        </article>
+        <article>
+          <a href="images/library.webp"><img src="images/library.webp" width="1370" height="825" loading="lazy" alt="Source library with a breeder catalog, published studies and a form for adding a reference"></a>
+          <h3>Source library</h3>
+          <p>Save the original wording, link or document reference and page number. Corrections keep earlier versions available, so you can check what a record was based on.</p>
+        </article>
+        <article>
+          <a href="images/collection.webp"><img src="images/collection.webp" width="1370" height="825" loading="lazy" alt="Collection tree with two lots, two specimens linked to one grow and an observation recorded for the spring lot"></a>
+          <h3>Lots and specimens</h3>
+          <p>Group deliveries under one collection entry. Link several specimens to the same grow without deducting seeds again. Record observations for a whole lot or a single specimen.</p>
+        </article>
+      </div>
+    </section>
+    <section class="wrap tools archive" aria-labelledby="research-title">
+      <p class="label">Terpenes &amp; research</p>
+      <h2 id="research-title">See the evidence <em>behind a claim.</em></h2>
+      <p>Ask “Which strains are described as calming?” in English or German. The search runs locally and shows why each result matched. It keeps strain descriptions separate from studies on individual compounds.</p>
+      <div class="cards">
+        <article>
+          <a href="images/profile.webp"><img src="images/profile.webp" width="1370" height="825" loading="lazy" alt="Terpene profile for Amber Haze listing D-limonene and linalool with a breeder source"></a>
+          <h3>Terpene profiles</h3>
+          <p>Choose compounds from the terpene and terpenoid catalog. Distinguish breeder descriptions from measurements for a specific batch or sample. Filter strains by one compound or several together.</p>
+        </article>
+        <article>
+          <a href="images/research.webp"><img src="images/research.webp" width="1370" height="825" loading="lazy" alt="English question about calming descriptions with an expanded result citing the breeder and page number"></a>
+          <h3>Search in your own words</h3>
+          <p>Open “Why this match?” to read the exact statement. If a question has several meanings, choose the topic you meant. Missing information stays unknown.</p>
+        </article>
+        <article>
+          <a href="images/evidence.webp"><img src="images/evidence.webp" width="1370" height="825" loading="lazy" alt="Two evidence cards from the same D-limonene study with findings, limitations and a link to the paper"></a>
+          <h3>Evidence cards</h3>
+          <p>Check what researchers studied, what they found and where the evidence falls short. A compound study cannot establish how a particular strain will affect you.</p>
+        </article>
+      </div>
     </section>
     <section class="catalog">
       <div class="wrap split">
@@ -99,7 +146,7 @@
       <p>Explore four matching PDF layouts with dated headers, page numbers and tables that carry over to the next page. The examples use demo data. Plant photos are AI-generated.</p>
       <div class="cards">
         <article>
-          <a href="images/strains.webp"><img src="images/strains.webp" alt="Enlarge the strain search, six strain cards and export controls" loading="lazy"></a>
+          <a href="images/strains.webp"><img src="images/strains.webp" alt="Enlarge the strain library with compound filters, photos and PDF export controls" loading="lazy"></a>
           <h3>Strain library</h3>
           <p>Compare flowering types and genetics side by side. Save a profile with a large photo, key figures, origins, effects and aroma.</p>
           <a class="text-link" href="profile.pdf">View strain profile PDF ↗</a>
@@ -122,7 +169,7 @@
       <div class="wrap split">
         <h2>Your data,<br><em>your server.</em></h2>
         <div>
-          <p>Run the app on your own hardware. Docker stores the SQLite database and uploaded photos in separate volumes. Export a backup from your profile.</p>
+          <p>Run the app on your own hardware. Docker stores the SQLite database and uploaded photos in separate volumes. Administrators can export their account backup, including collection records, observations and source history.</p>
           <p>Protect your account with two-factor authentication. As an admin, you can close registration. Each user can choose English or German and a light or dark theme.</p>
         </div>
       </div>

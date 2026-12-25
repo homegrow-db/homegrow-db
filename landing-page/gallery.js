@@ -2,7 +2,10 @@ const screenLink = document.querySelector(".screen");
 const screenshot = screenLink.querySelector("img");
 const buttons = document.querySelectorAll(".switch button");
 const previews = document.querySelectorAll(".cards a[href$='.webp'], .examples a[href$='.webp']");
-const descriptions = { dashboard: screenshot.alt };
+const descriptions = {
+  dashboard: screenshot.alt,
+  terpenes: "Terpene and terpenoid catalog with filters for chemical class and compound identity"
+};
 for (const link of previews) {
   const page = link.getAttribute("href").split("/").pop().split(".")[0];
   descriptions[page] = link.querySelector("img").alt.replace(/^Enlarge /, "");

@@ -56,7 +56,9 @@ small { color: var(--muted); font-size: 12px }
 .examples img { width: 100% }
 .tools { padding-block: 90px }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px }
-.cards img { aspect-ratio: 1.48; width: 100%; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid #153f3026 }
+.cards img { aspect-ratio: 1370/825; width: 100%; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid #153f3026 }
+.archive { border-top: 1px solid #bbd0be }
+.archive > p:not(.label) { max-width: 77ch }
 .cards article { display: flex; flex-direction: column }
 .cards article p { flex: 1; margin-bottom: 16px }
 .cards .text-link { align-self: flex-start }
